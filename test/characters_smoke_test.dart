@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:math_farm/characters/animal.dart';
+import 'package:math_farm/characters/sprite_animal.dart';
 
 Future<void> pumpAnimal(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
@@ -13,6 +14,11 @@ Future<void> pumpAnimal(WidgetTester tester, Widget child) async {
 }
 
 void main() {
+  // Bu fayl kodda CHIZILGAN personajlarni tekshiradi (spraytlar —
+  // sprite_animal_test.dart).
+  setUpAll(() => AnimalArt.useSprites = false);
+  tearDownAll(() => AnimalArt.useSprites = true);
+
   testWidgets('every species renders at base and 2x size', (tester) async {
     for (final kind in FarmAnimal.values) {
       await pumpAnimal(tester, buildAnimal(kind, size: kind.baseWidth));

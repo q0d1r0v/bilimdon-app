@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:math_farm/characters/animal.dart';
+import 'package:math_farm/characters/sprite_animal.dart';
 import 'package:math_farm/characters/chick.dart';
 import 'package:math_farm/characters/chicken.dart';
 import 'package:math_farm/characters/cow.dart';
@@ -72,6 +73,11 @@ bool eyeHasScaleY(WidgetTester tester, double sy) {
 }
 
 void main() {
+  // Bu fayl kodda CHIZILGAN personajlarni tekshiradi (spraytlar —
+  // sprite_animal_test.dart).
+  setUpAll(() => AnimalArt.useSprites = false);
+  tearDownAll(() => AnimalArt.useSprites = true);
+
   group('AnimalExpression subtree', () {
     // Kutilgan imzolar: idle — transformsiz ochiq ellips; blink — scaleY .1
     // masshtab; happy — faqat CustomPaint yoy; sad — scaleY .8 + qoshcha.

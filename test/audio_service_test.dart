@@ -22,15 +22,15 @@ void main() {
     });
 
     test('trek yo\'llari to\'g\'ri va alohida fayllar', () {
-      expect(Bgm.map.assetPath, 'audio/music/music_map.wav');
-      expect(Bgm.game.assetPath, 'audio/music/music_game.wav');
+      expect(Bgm.map.assetPath, 'audio/music/music_map.mp3');
+      expect(Bgm.game.assetPath, 'audio/music/music_game.mp3');
       expect(Bgm.map.assetPath, isNot(Bgm.game.assetPath));
     });
   });
 
   group('Sfx enum ↔ fayl shartnomasi', () {
-    test('18 ta SFX, har biri audio/sfx/<file>.wav', () {
-      expect(Sfx.values.length, 18);
+    test('22 ta SFX, har biri audio/sfx/<file>.wav', () {
+      expect(Sfx.values.length, 22);
       for (final s in Sfx.values) {
         expect(s.assetPath, 'audio/sfx/${s.file}.wav');
       }
@@ -53,9 +53,9 @@ void main() {
   group('Regeneratsiya qilingan asset fayllari (tools/gen_audio.py)', () {
     // Testlar paket ildizidan (math_farm) ishga tushadi.
     File sfx(String f) => File('assets/audio/sfx/$f.wav');
-    File music(String f) => File('assets/audio/music/$f.wav');
+    File music(String f) => File('assets/audio/music/$f.mp3');
 
-    test('barcha 18 SFX fayli mavjud va bo\'sh emas', () {
+    test('barcha 22 SFX fayli mavjud va bo\'sh emas', () {
       for (final s in Sfx.values) {
         final file = sfx(s.file);
         expect(file.existsSync(), isTrue, reason: '${s.file}.wav yo\'q');

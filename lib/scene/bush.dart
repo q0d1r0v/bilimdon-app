@@ -8,16 +8,16 @@ import '../core/utils/css_shapes.dart';
 /// o‘ng — 104×104 + shadow-klon `−46px 22px 0 -16px`.
 class BushCluster extends StatelessWidget {
   const BushCluster.left({super.key})
-      : size = 86,
-        cloneDx = 40,
-        cloneDy = 18,
-        cloneSpread = -12;
+    : size = 86,
+      cloneDx = 40,
+      cloneDy = 18,
+      cloneSpread = -12;
 
   const BushCluster.right({super.key})
-      : size = 104,
-        cloneDx = -46,
-        cloneDy = 22,
-        cloneSpread = -16;
+    : size = 104,
+      cloneDx = -46,
+      cloneDy = 22,
+      cloneSpread = -16;
 
   final double size;
   final double cloneDx;

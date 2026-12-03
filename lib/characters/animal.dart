@@ -7,6 +7,7 @@ import 'duck.dart';
 import 'pig.dart';
 import 'rabbit.dart';
 import 'sheep.dart';
+import 'sprite_animal.dart';
 
 /// Ferma hayvonlari (DESIGN_SPEC "Personajlar" + yangi turlar: o‘rdak, quyon).
 enum FarmAnimal { cow, pig, sheep, chicken, chick, duck, rabbit }
@@ -57,7 +58,35 @@ Widget buildAnimal(
   bool faded = false,
   bool mirrored = false,
 }) {
-  Widget animal = switch (kind) {
+  Widget animal = _paintedAnimal(kind, size, expression, accessory);
+  final set = AnimalArt.setFor(kind, accessory);
+  if (set != null) {
+    animal = SpriteAnimal(
+      kind: kind,
+      set: set,
+      size: size,
+      expression: expression,
+      fallback: animal,
+    );
+  }
+  if (mirrored) {
+    animal = Transform.flip(flipX: true, child: animal);
+  }
+  if (faded) {
+    animal = Opacity(opacity: .25, child: animal);
+  }
+  return animal;
+}
+
+/// Kodda chizilgan personaj (DESIGN_SPEC) — sprayt yo'q bo'lganda va
+/// sprayt yuklanmasa fallback.
+Widget _paintedAnimal(
+  FarmAnimal kind,
+  double size,
+  AnimalExpression expression,
+  AnimalAccessory accessory,
+) {
+  return switch (kind) {
     FarmAnimal.cow => CowWidget(
       size: size,
       expression: expression,
@@ -94,11 +123,4 @@ Widget buildAnimal(
       accessory: accessory,
     ),
   };
-  if (mirrored) {
-    animal = Transform.flip(flipX: true, child: animal);
-  }
-  if (faded) {
-    animal = Opacity(opacity: .25, child: animal);
-  }
-  return animal;
 }

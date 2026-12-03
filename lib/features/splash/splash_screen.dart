@@ -51,9 +51,8 @@ class _SplashGateState extends State<SplashGate>
               key: const ValueKey('splash'),
               child: AnimatedBuilder(
                 animation: _dots,
-                builder: (context, _) => SizedBox.expand(
-                  child: SplashScene(dotPhase: _dots.value),
-                ),
+                builder: (context, _) =>
+                    SizedBox.expand(child: SplashScene(dotPhase: _dots.value)),
               ),
             ),
     );

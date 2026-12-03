@@ -16,6 +16,10 @@ enum Sfx {
   win('win'),
   unlock('unlock'),
   tick('tick'),
+  confetti('confetti'),
+  streak('streak'),
+  levelStart('level_start'),
+  pop('pop'),
   cowMoo('cow_moo'),
   chickenCluck('chicken_cluck'),
   pigOink('pig_oink'),
@@ -32,8 +36,8 @@ enum Sfx {
 
 enum Bgm {
   // Menyu (map) — tinch, past ovoz; o'yin (game) — jonliroq, balandroq.
-  map('audio/music/music_map.wav', 0.30),
-  game('audio/music/music_game.wav', 0.42);
+  map('audio/music/music_map.mp3', 0.30),
+  game('audio/music/music_game.mp3', 0.42);
 
   const Bgm(this.assetPath, this.volume);
   final String assetPath;

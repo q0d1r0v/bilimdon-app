@@ -9,6 +9,7 @@ import 'package:math_farm/characters/animal.dart';
 import 'package:math_farm/characters/parts.dart';
 import 'package:math_farm/effects/animal_life.dart';
 import 'package:math_farm/effects/effects_layer.dart';
+import 'package:math_farm/characters/sprite_animal.dart';
 
 /// EffectsGame'ni GameWidget orqali mount qiladi (load + mount hayot
 /// sikli), lekin dvigatel pauzada qoladi — vaqtni testlar game.update(dt)
@@ -200,8 +201,39 @@ void main() {
   });
 
   group('LivingAnimal', () {
+    testWidgets('sprite animal swaps to the blink sprite and back',
+        (tester) async {
+      if (!AnimalArt.available.contains('cow')) return;
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: Center(child: LivingAnimal(kind: FarmAnimal.cow, size: 100)),
+          ),
+        ),
+      );
+      bool blinking() => tester
+          .widgetList<SpriteAnimal>(find.byType(SpriteAnimal))
+          .any((s) => s.expression == AnimalExpression.blink);
+      var found = false;
+      for (var elapsed = 0; elapsed < 8000; elapsed += 80) {
+        await tester.pump(const Duration(milliseconds: 80));
+        if (blinking()) {
+          found = true;
+          break;
+        }
+      }
+      expect(found, isTrue, reason: '8s ichida blink sprayti');
+      await tester.pump(const Duration(milliseconds: 240));
+      expect(blinking(), isFalse);
+      expect(tester.takeException(), isNull);
+      await disposeAndFlush(tester);
+    });
+
     testWidgets('blinks within the 2-6s window and opens eyes again',
         (tester) async {
+      // Ko'z darajasidagi tekshiruv — kodda chizilgan personaj bilan.
+      AnimalArt.useSprites = false;
+      addTearDown(() => AnimalArt.useSprites = true);
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -343,6 +375,9 @@ void main() {
     });
 
     testWidgets('dispose mid-blink is safe', (tester) async {
+      // Chizilgan ko'z (blinkEye) qidiriladi — spraytlar o'chiriladi.
+      AnimalArt.useSprites = false;
+      addTearDown(() => AnimalArt.useSprites = true);
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(

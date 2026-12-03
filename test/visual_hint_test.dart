@@ -10,6 +10,7 @@ import 'package:math_farm/features/game/visual_hint_bars.dart';
 import 'package:math_farm/features/game/visual_hint_frame.dart';
 import 'package:math_farm/features/game/visual_hint_multiply.dart';
 import 'package:math_farm/features/game/visual_hint_row.dart';
+import 'package:math_farm/characters/sprite_animal.dart';
 
 /// Savol kartasining haqiqiy ichki kengligi: 320dp ekranda `ekran − 70`.
 const _cardWidth = 250.0;
@@ -89,6 +90,10 @@ class _TickHarnessState extends State<_TickHarness> {
 }
 
 void main() {
+  // Joylashuv baseline'i chizilgan personaj turlari bo'yicha sanaydi.
+  setUpAll(() => AnimalArt.useSprites = false);
+  tearDownAll(() => AnimalArt.useSprites = true);
+
   group('hayvonli vizuallar (refaktor baseline)', () {
     testWidgets('count: n ta hayvon chiziladi, xira yo‘q', (tester) async {
       await _pumpHint(

@@ -9,6 +9,7 @@ import '../../scene/lock_icon.dart';
 import '../../widgets/chunky_button.dart';
 import '../map/chapter_banner.dart';
 import '../profile/parent_gate.dart';
+import '../../widgets/chapter_cover.dart';
 
 /// «To'liq versiya» oynasi: pullik boblar ro'yxati, narx va sotib olish.
 /// Har bir xariddan oldin ota-onalar darvozasi (Families / Kids talabi).
@@ -120,7 +121,8 @@ class FullUnlockSheet extends StatelessWidget {
                   label: purchases.priceLabel != null
                       ? l10n.unlockBuy(purchases.priceLabel!)
                       : l10n.unlockOpen,
-                  enabled: purchases.available &&
+                  enabled:
+                      purchases.available &&
                       purchases.status != UnlockStatus.busy &&
                       purchases.status != UnlockStatus.pending,
                   onPressed: () => buyFullUnlockWithGate(context, purchases),
@@ -168,6 +170,8 @@ class FullUnlockSheet extends StatelessWidget {
                 ? const Icon(Icons.check_circle, color: FarmColors.green)
                 : const LockIcon(),
           ),
+          const SizedBox(width: 8),
+          SizedBox(width: 64, child: ChapterCover(chapter: chapter, radius: 8)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

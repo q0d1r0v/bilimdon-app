@@ -44,7 +44,7 @@ class GroupRowsHint extends StatelessWidget {
         ((maxWidth - 2) - _boxPadH * 2 - _chickGap * (cols - 1)) / cols;
     final hLimit =
         ((_heightBudget - _rowGap * (rows - 1) - rows * _boxPadV * 2) / rows) /
-            _aspect;
+        _aspect;
     return math.min(wLimit, hLimit).clamp(_minChick, _maxChick);
   }
 
@@ -96,7 +96,10 @@ class GroupRowsHint extends StatelessWidget {
                       color: FarmColors.tagGreenBg,
                       borderRadius: BorderRadius.circular(FarmRadius.bubble),
                     ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: chicks),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: chicks,
+                    ),
                   ),
                 );
               }
@@ -109,8 +112,8 @@ class GroupRowsHint extends StatelessWidget {
   }
 
   static FarmAnimal _farmAnimal(HintAnimal a) => switch (a) {
-        HintAnimal.chick => FarmAnimal.chick,
-        HintAnimal.pig => FarmAnimal.pig,
-        HintAnimal.sheep => FarmAnimal.sheep,
-      };
+    HintAnimal.chick => FarmAnimal.chick,
+    HintAnimal.pig => FarmAnimal.pig,
+    HintAnimal.sheep => FarmAnimal.sheep,
+  };
 }

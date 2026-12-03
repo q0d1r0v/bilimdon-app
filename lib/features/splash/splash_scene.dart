@@ -104,23 +104,23 @@ class BrandEquation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget sign(String s) => Text(
-          s,
-          style: TextStyle(
-            fontFamily: 'Fredoka',
-            fontSize: tileSize * 0.47,
-            fontWeight: FontWeight.w700,
-            color: signColor ?? Colors.white,
-            shadows: signColor == null
-                ? const [
-                    Shadow(
-                      color: Color.fromRGBO(20, 60, 110, .35),
-                      offset: Offset(0, 3),
-                      blurRadius: 6,
-                    ),
-                  ]
-                : null,
-          ),
-        );
+      s,
+      style: TextStyle(
+        fontFamily: 'Fredoka',
+        fontSize: tileSize * 0.47,
+        fontWeight: FontWeight.w700,
+        color: signColor ?? Colors.white,
+        shadows: signColor == null
+            ? const [
+                Shadow(
+                  color: Color.fromRGBO(20, 60, 110, .35),
+                  offset: Offset(0, 3),
+                  blurRadius: 6,
+                ),
+              ]
+            : null,
+      ),
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -304,10 +304,10 @@ class _IconDot extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        width: 5,
-        height: 5,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      );
+    width: 5,
+    height: 5,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
 }
 
 /// Quyosh (radial gradient + ikki halqa).
@@ -393,13 +393,13 @@ class BrandCloud extends StatelessWidget {
   }
 
   Widget _puff(double d) => Container(
-        width: d,
-        height: d,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-        ),
-      );
+    width: d,
+    height: d,
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+    ),
+  );
 }
 
 /// O't tepaligi + oq panjara + urug' nuqtalari (splash pastki qismi).
@@ -471,10 +471,10 @@ class BrandGrass extends StatelessWidget {
   }
 
   Widget _dot(Color c) => Container(
-        width: 9,
-        height: 9,
-        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-      );
+    width: 9,
+    height: 9,
+    decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+  );
 }
 
 class _Fence extends StatelessWidget {
@@ -512,16 +512,18 @@ class _Fence extends StatelessWidget {
   }
 
   Widget _rail() => Container(
-        height: 5,
-        decoration: BoxDecoration(
-          color: const Color(0xFFF7F5EE),
-          borderRadius: BorderRadius.circular(3),
-        ),
-      );
+    height: 5,
+    decoration: BoxDecoration(
+      color: const Color(0xFFF7F5EE),
+      borderRadius: BorderRadius.circular(3),
+    ),
+  );
 }
 
-/// To'liq splash sahnasi (kirish oynasi). [dotPhase] pulsli nuqtalar
-/// animatsiyasi uchun 0..1 fazasi.
+/// To'liq splash sahnasi (kirish oynasi): ilovaning Gemini rasmlari —
+/// ferma manzarasi foni, tepada «Bilimdon» yozuvi, markazda maskot (sigir +
+/// 1·2·3 sharlar), pastda pulsli nuqtalar. [dotPhase] nuqtalar fazasi 0..1.
+/// Rasm yuklanmasa — eski gradient osmon va 1+2=3 plitkalari.
 class SplashScene extends StatelessWidget {
   const SplashScene({super.key, this.dotPhase = 0});
 
@@ -532,84 +534,73 @@ class SplashScene extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final w = c.maxWidth;
-        final tile = (w * 0.16).clamp(52.0, 76.0);
-        final grassH = (c.maxHeight * 0.26).clamp(190.0, 300.0);
-        return DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                BrandPalette.skyTop,
-                BrandPalette.skyMid,
-                BrandPalette.skyLow,
-                BrandPalette.skyLow,
-              ],
-              stops: [0, .34, .52, 1],
+        final h = c.maxHeight;
+        final mascotW = (w * 0.68).clamp(200.0, 380.0);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/ui/game_bg.webp',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (_, _, _) => const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      BrandPalette.skyTop,
+                      BrandPalette.skyMid,
+                      BrandPalette.skyLow,
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(left: 30, top: 84, child: const BrandSun()),
-              Positioned(
-                right: 24,
-                top: 92,
-                child: const BrandCloud(width: 66, height: 26),
-              ),
-              Positioned(
-                right: 120,
-                top: 176,
-                child: const BrandCloud(width: 48, height: 19, opacity: .95),
-              ),
-              Positioned(
-                left: 36,
-                top: 212,
-                child: const BrandCloud(width: 40, height: 16, opacity: .85),
-              ),
-              Positioned(
-                right: 40,
-                top: 286,
-                child: const BrandCloud(width: 34, height: 14, opacity: .7),
-              ),
-              // Markaz: tenglama + Bilimdon.
-              Align(
-                alignment: const Alignment(0, -0.12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    BrandEquation(tileSize: tile.toDouble()),
-                    SizedBox(height: tile * 0.32),
-                    Text(
-                      'Bilimdon',
-                      style: TextStyle(
-                        fontFamily: 'Fredoka',
-                        fontSize: (w * 0.135).clamp(40.0, 60.0),
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                        color: Colors.white,
-                        height: 1,
-                      ),
+            // Tepada (osmonda) — ilova nomi.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: h * 0.12,
+              child: Text(
+                'Bilimdon',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Fredoka',
+                  fontSize: (w * 0.15).clamp(44.0, 66.0),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                  color: Colors.white,
+                  height: 1,
+                  shadows: const [
+                    Shadow(
+                      color: Color(0x8C1B4F8A),
+                      offset: Offset(0, 3),
+                      blurRadius: 6,
                     ),
                   ],
                 ),
               ),
-              // Pulsli yuklanish nuqtalari.
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: grassH + 24,
-                child: _LoadingDots(phase: dotPhase),
+            ),
+            // Markaz — maskot.
+            Align(
+              alignment: const Alignment(0, 0.02),
+              child: Image.asset(
+                'assets/images/ui/mascot.webp',
+                width: mascotW,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) =>
+                    BrandEquation(tileSize: (w * 0.16).clamp(52.0, 76.0)),
               ),
-              // O't + panjara.
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: BrandGrass(height: grassH.toDouble()),
-              ),
-            ],
-          ),
+            ),
+            // Pulsli yuklanish nuqtalari.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: h * 0.12,
+              child: _LoadingDots(phase: dotPhase),
+            ),
+          ],
         );
       },
     );

@@ -19,6 +19,7 @@ class ChunkyButton extends StatefulWidget {
     this.enabled = true,
     this.dimmed = false,
     this.semanticLabel,
+    this.glossy = false,
   });
 
   final Widget child;
@@ -39,6 +40,10 @@ class ChunkyButton extends StatefulWidget {
   /// bo'lsa (matn emas) MAJBURIY — aks holda TalkBack «tugma» deb o'qiydi.
   final String? semanticLabel;
 
+  /// O'yin uslubidagi yaltiroq tugma: oq jant, tepada oq «shisha» yalt,
+  /// yuqorisi biroz ochroq gradient (Gemini rasmlari bilan bir uslub).
+  final bool glossy;
+
   @override
   State<ChunkyButton> createState() => _ChunkyButtonState();
 }
@@ -52,7 +57,8 @@ class _ChunkyButtonState extends State<ChunkyButton> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = widget.darkColor ??
+    final dark =
+        widget.darkColor ??
         _darker(widget.color ?? widget.gradient?.colors.last ?? Colors.grey);
     final down = _pressed && widget.enabled && widget.onPressed != null;
     final shift = down ? widget.ledge : 0.0;
@@ -79,9 +85,37 @@ class _ChunkyButtonState extends State<ChunkyButton> {
                 ? BoxConstraints(minHeight: widget.minHeight!)
                 : const BoxConstraints(),
             padding: widget.padding,
+            foregroundDecoration: widget.glossy
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x47FFFFFF),
+                        Color(0x14FFFFFF),
+                        Color(0x00FFFFFF),
+                      ],
+                      stops: [0, .45, .46],
+                    ),
+                  )
+                : null,
             decoration: BoxDecoration(
-              color: widget.gradient == null ? widget.color : null,
-              gradient: widget.gradient,
+              color: widget.gradient == null && !widget.glossy
+                  ? widget.color
+                  : null,
+              gradient:
+                  widget.gradient ??
+                  (widget.glossy && widget.color != null
+                      ? LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [_lighter(widget.color!), widget.color!],
+                        )
+                      : null),
+              border: widget.glossy
+                  ? Border.all(color: const Color(0xE6FFFFFF), width: 3)
+                  : null,
               borderRadius: BorderRadius.circular(widget.borderRadius),
               boxShadow: [
                 BoxShadow(
@@ -103,6 +137,11 @@ class _ChunkyButtonState extends State<ChunkyButton> {
       label: widget.semanticLabel,
       child: button,
     );
+  }
+
+  static Color _lighter(Color c) {
+    final hsl = HSLColor.fromColor(c);
+    return hsl.withLightness((hsl.lightness + 0.08).clamp(0.0, 1.0)).toColor();
   }
 
   static Color _darker(Color c) {

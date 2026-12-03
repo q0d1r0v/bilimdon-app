@@ -8,12 +8,13 @@ import 'package:flutter/material.dart';
 /// [pulseOrder] — pulsatsiya navbati; `null` bo‘lsa element pulslamaydi.
 /// [alignment] — `Transform.scale` tayanch nuqtasi (ustunlar uchun
 /// `Alignment.bottomCenter` — ular asosdan o‘sadi, markazdan emas).
-typedef HintItem = Widget Function(
-  int i, {
-  int? pulseOrder,
-  Alignment alignment,
-  required Widget child,
-});
+typedef HintItem =
+    Widget Function(
+      int i, {
+      int? pulseOrder,
+      Alignment alignment,
+      required Widget child,
+    });
 
 /// Barcha vizual ko‘rsatmalar uchun umumiy ramka (DESIGN_SPEC «Ekran 2»):
 /// min balandlik 44, markazda.
@@ -24,9 +25,9 @@ class HintFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Center(child: child),
-      );
+    constraints: const BoxConstraints(minHeight: 44),
+    child: Center(child: child),
+  );
 }
 
 /// Vizual ko‘rsatma animatsiyalari (DESIGN_SPEC «Ekran 2» taymingi).
@@ -149,7 +150,8 @@ class _HintAnimatorState extends State<HintAnimator>
         key: ValueKey('hint-item-$i'),
         animation: Listenable.merge([_popCtrl, _pulseCtrl]),
         builder: (context, inner) => Transform.scale(
-          scale: _popScale(i) * (pulseOrder == null ? 1 : _pulseScale(pulseOrder)),
+          scale:
+              _popScale(i) * (pulseOrder == null ? 1 : _pulseScale(pulseOrder)),
           alignment: alignment,
           child: inner,
         ),

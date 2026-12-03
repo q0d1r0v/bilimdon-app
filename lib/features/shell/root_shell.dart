@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/art_image.dart';
+
 import '../../content/content_repository.dart';
 import '../../core/audio/audio_service.dart';
 import '../../core/persistence/progress_store.dart';
@@ -11,6 +13,7 @@ import '../contents/contents_screen.dart';
 import '../map/map_screen.dart';
 import '../profile/profile_screen.dart';
 import '../shop/shop_screen.dart';
+import '../../characters/sprite_animal.dart';
 
 /// Ildiz qobiq: IndexedStack + 4 tabli pastki nav (prototip dizayni).
 class RootShell extends StatefulWidget {
@@ -39,6 +42,17 @@ class _RootShellState extends State<RootShell> {
 
   late final PurchaseService _purchases =
       widget.purchases ?? UnavailablePurchaseService();
+
+  bool _spritesCached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_spritesCached) {
+      _spritesCached = true;
+      AnimalArt.precacheAll(context);
+    }
+  }
 
   @override
   void initState() {
@@ -80,7 +94,12 @@ class _RootShellState extends State<RootShell> {
           ),
           _BottomNav(
             current: _tab,
-            labels: [l10n.tabMap, l10n.tabShop, l10n.tabContents, l10n.tabProfile],
+            labels: [
+              l10n.tabMap,
+              l10n.tabShop,
+              l10n.tabContents,
+              l10n.tabProfile,
+            ],
             onTap: (i) {
               if (i == _tab) return;
               AudioService.instance.play(Sfx.tap);
@@ -96,8 +115,9 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
-/// Pastki nav — prototip: #FFFDF6 fon, 4px #7ED957 tepa chiziq,
-/// CSS-chizilgan ikonkalar (bayroq/do'kon/kubok/profil).
+/// Pastki nav: iliq krem panel, Gemini'da chizilgan rangli ikonkalar
+/// (xarita / do'kon / kitob / sigir). Faol tab ikonkasi kattalashib
+/// biroz ko'tariladi, ostida yumshoq sariq «yostiqcha» paydo bo'ladi.
 class _BottomNav extends StatelessWidget {
   const _BottomNav({
     required this.current,
@@ -109,23 +129,32 @@ class _BottomNav extends StatelessWidget {
   final List<String> labels;
   final ValueChanged<int> onTap;
 
+  static const _art = ['ic_map', 'ic_shop', 'ic_book', 'ic_profile'];
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     return Container(
       decoration: const BoxDecoration(
-        color: FarmColors.cream,
-        border: Border(
-          top: BorderSide(color: FarmColors.navGrass, width: 4),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFCF2), Color(0xFFFFF2D6)],
         ),
+        border: Border(top: BorderSide(color: Color(0xFFF1DDB0), width: 1.5)),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x22553300),
+            offset: Offset(0, -3),
+            blurRadius: 10,
+          ),
+        ],
       ),
       padding: EdgeInsets.only(
-        // 4 + 48dp tap zonasi ichidagi markazlash (6) = ikonka avvalgidek
-        // 10dp dan boshlanadi; tap maydoni esa 36 → 48dp ga o'sdi.
-        top: 4,
+        top: 6,
         left: 8,
         right: 8,
-        bottom: bottomInset > 0 ? bottomInset : 12,
+        bottom: bottomInset > 0 ? bottomInset : 10,
       ),
       child: Row(
         children: [
@@ -138,38 +167,15 @@ class _BottomNav extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onTap(i),
-                  // Android minimal bosish maydoni 48dp. Ikonka+matn faqat
-                  // 36dp beradi, shuning uchun cheklov TAP ZONASI ICHIDA
-                  // bo'lishi kerak — tashqi `padding` hisoblanmaydi.
+                  // Android minimal bosish maydoni 48dp — cheklov TAP
+                  // ZONASI ICHIDA.
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 48),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ExcludeSemantics(
-                          child: SizedBox(
-                            width: 22,
-                            height: 18,
-                            child: _NavIcon(index: i, active: current == i),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        ExcludeSemantics(
-                          child: Text(
-                            labels[i],
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: current == i
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: current == i
-                                  ? FarmColors.red
-                                  : FarmColors.navInactive,
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: _NavItem(
+                      art: _art[i],
+                      fallback: _NavIcon(index: i, active: current == i),
+                      label: labels[i],
+                      active: current == i,
                     ),
                   ),
                 ),
@@ -177,6 +183,86 @@ class _BottomNav extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.art,
+    required this.fallback,
+    required this.label,
+    required this.active,
+  });
+
+  final String art;
+  final Widget fallback;
+  final String label;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    const dur = Duration(milliseconds: 260);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: AnimatedContainer(
+            duration: dur,
+            curve: Curves.easeOut,
+            width: 58,
+            height: 36,
+            decoration: BoxDecoration(
+              color: active ? const Color(0xFFFFE7A3) : const Color(0x00FFE7A3),
+              borderRadius: BorderRadius.circular(18),
+              // Soya ro'yxati doim bir xil uzunlikda — faqat rangi o'zgaradi.
+              boxShadow: [
+                BoxShadow(
+                  color: active
+                      ? const Color(0x33C98A10)
+                      : const Color(0x00C98A10),
+                  offset: const Offset(0, 2),
+                  blurRadius: 6,
+                ),
+              ],
+            ),
+            child: AnimatedSlide(
+              duration: dur,
+              curve: Curves.easeOutBack,
+              offset: active ? const Offset(0, -.12) : Offset.zero,
+              child: AnimatedScale(
+                duration: dur,
+                curve: Curves.easeOutBack,
+                scale: active ? 1.18 : .92,
+                child: Center(
+                  child: AnimatedOpacity(
+                    duration: dur,
+                    opacity: active ? 1 : .78,
+                    child: ArtImage(
+                      art,
+                      size: 30,
+                      fallback: (_) =>
+                          SizedBox(width: 22, height: 18, child: fallback),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              color: active ? FarmColors.red : FarmColors.navInactive,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -265,8 +351,12 @@ class _NavIcon extends StatelessWidget {
     return Stack(
       alignment: Alignment.topCenter,
       children: [
-        TriangleWidget(width: 22, height: 8, color: roof,
-            direction: TriangleDirection.up),
+        TriangleWidget(
+          width: 22,
+          height: 8,
+          color: roof,
+          direction: TriangleDirection.up,
+        ),
         Positioned(
           top: 8,
           child: Container(
@@ -298,7 +388,6 @@ class _NavIcon extends StatelessWidget {
       ],
     );
   }
-
 
   /// Profil: bosh doira + kichik pastga uchburchak.
   Widget _person() {

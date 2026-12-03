@@ -52,3 +52,14 @@ BoxDecoration farmGameSkyGradient(double height) {
     ),
   );
 }
+
+/// Rasmli osmon (Gemini: quyosh + bulutlar) — sarlavhalar foni. Rasm
+/// yuklanmasa [farmSkyGradient] ko'rinadi.
+BoxDecoration farmSkyArt() => farmSkyGradient().copyWith(
+  image: DecorationImage(
+    image: const AssetImage('assets/images/ui/sky_header.webp'),
+    fit: BoxFit.cover,
+    alignment: Alignment.topCenter,
+    onError: (_, _) {},
+  ),
+);

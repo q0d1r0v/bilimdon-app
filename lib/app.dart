@@ -49,8 +49,7 @@ class MathFarmApp extends StatefulWidget {
   State<MathFarmApp> createState() => _MathFarmAppState();
 }
 
-class _MathFarmAppState extends State<MathFarmApp>
-    with WidgetsBindingObserver {
+class _MathFarmAppState extends State<MathFarmApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -97,9 +96,9 @@ class _MathFarmAppState extends State<MathFarmApp>
             // o'lchab tasdiqlangan), 1.3 dan yuqorisi kesiladi.
             final system = MediaQuery.textScalerOf(context).scale(1);
             return MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(system.clamp(1.0, 1.3)),
-              ),
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(system.clamp(1.0, 1.3))),
               child: child!,
             );
           },

@@ -28,8 +28,9 @@ class SpeechBubble extends StatelessWidget {
     final bubble = AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       padding: padding,
-      constraints:
-          maxWidth != null ? BoxConstraints(maxWidth: maxWidth!) : null,
+      constraints: maxWidth != null
+          ? BoxConstraints(maxWidth: maxWidth!)
+          : null,
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(FarmRadius.bubble),

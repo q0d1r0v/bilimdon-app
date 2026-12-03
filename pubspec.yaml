@@ -1,7 +1,7 @@
 name: math_farm
 description: "Fermadagi Matematika — bolalar uchun quvnoq matematika o'yini."
 publish_to: 'none'
-version: 1.2.0+3
+version: 1.3.0+4
 
 environment:
   sdk: ^3.11.4
@@ -32,7 +32,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/brand/icon_full.png"
+  image_path: "assets/brand/icon_ios.png"
   min_sdk_android: 21
   # To'liq dizayn BACKGROUND qatlamda (MIUI foreground'ni zoom qilib buzmasin);
   # foreground shaffof.
@@ -60,6 +60,12 @@ flutter:
     - assets/content/
     - assets/audio/sfx/
     - assets/audio/music/
+    - assets/images/chapters/
+    - assets/images/onboarding/
+    - assets/images/animals/
+    - assets/images/stickers/
+    - assets/images/map/
+    - assets/images/ui/
 
   fonts:
     - family: Fredoka

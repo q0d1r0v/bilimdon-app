@@ -105,15 +105,14 @@ List<int>? _intListFromJson(
   Object? raw, {
   required String field,
   required String context,
-}) =>
-    switch (raw) {
-      null => null,
-      final List<Object?> list => List<int>.unmodifiable([
-          for (var i = 0; i < list.length; i++)
-            _intFromJson(list[i], field: '$field[$i]', context: context),
-        ]),
-      _ => throw FormatException('$context: "$field" ro’yxat bo’lishi kerak'),
-    };
+}) => switch (raw) {
+  null => null,
+  final List<Object?> list => List<int>.unmodifiable([
+    for (var i = 0; i < list.length; i++)
+      _intFromJson(list[i], field: '$field[$i]', context: context),
+  ]),
+  _ => throw FormatException('$context: "$field" ro’yxat bo’lishi kerak'),
+};
 
 String _stringFromJson(
   Object? raw, {
@@ -221,7 +220,10 @@ class VisualHint {
         need(count != null, '"count" bo’lishi kerak');
       case VisualKind.grouped:
         need(animal != null, '"animal" bo’lishi kerak');
-        need(groups != null && groups.length == 2, '"groups" aynan 2 ta bo’lsin');
+        need(
+          groups != null && groups.length == 2,
+          '"groups" aynan 2 ta bo’lsin',
+        );
         need(
           groups!.every((g) => g >= 1) && groups.reduce((a, b) => a + b) <= 12,
           '"groups" har biri ≥ 1 va yig’indisi ≤ 12 bo’lsin',
@@ -287,7 +289,10 @@ class VisualHint {
           );
         }
       case VisualKind.bars:
-        need(values != null && values.length == 4, '"values" aynan 4 ta bo’lsin');
+        need(
+          values != null && values.length == 4,
+          '"values" aynan 4 ta bo’lsin',
+        );
         need(
           values!.every((v) => v >= 0 && v <= 20),
           '"values" har biri 0..20 bo’lsin',
@@ -330,16 +335,16 @@ class VisualHint {
   final List<int>? values;
 
   Map<String, Object?> toJson() => {
-        'kind': kind.name,
-        if (animal != null) 'animal': animal!.name,
-        if (count != null) 'count': count,
-        if (groups != null) 'groups': groups,
-        if (faded != null) 'faded': faded,
-        if (target != null) 'target': target,
-        if (terms != null) 'terms': terms,
-        if (step != null) 'step': step,
-        if (values != null) 'values': values,
-      };
+    'kind': kind.name,
+    if (animal != null) 'animal': animal!.name,
+    if (count != null) 'count': count,
+    if (groups != null) 'groups': groups,
+    if (faded != null) 'faded': faded,
+    if (target != null) 'target': target,
+    if (terms != null) 'terms': terms,
+    if (step != null) 'step': step,
+    if (values != null) 'values': values,
+  };
 }
 
 /// Bitta javob katakchasi: yo raqam, yo shakl — aynan bittasi null emas.
@@ -420,7 +425,10 @@ void _validateVisualAgainstData(
       final b = data['b'] as int;
       final groups = visual.groups!;
       need(groups.length == a, '"groups" uzunligi data.a ($a) ga teng bo’lsin');
-      need(groups.every((g) => g == b), '"groups" har biri data.b ($b) bo’lsin');
+      need(
+        groups.every((g) => g == b),
+        '"groups" har biri data.b ($b) bo’lsin',
+      );
     case VisualKind.tenFrame:
       need(
         type == QuestionType.addition || type == QuestionType.subtraction,
@@ -457,8 +465,10 @@ void _validateVisualAgainstData(
       final terms = (data['terms'] as List).cast<int>();
       need(
         visual.terms!.length == terms.length &&
-            List.generate(terms.length, (i) => visual.terms![i] == terms[i])
-                .every((ok) => ok),
+            List.generate(
+              terms.length,
+              (i) => visual.terms![i] == terms[i],
+            ).every((ok) => ok),
         '"terms" data.terms bilan bir xil bo’lsin',
       );
     case VisualKind.bars:
@@ -519,9 +529,9 @@ class Question {
     final visual = switch (json['visual']) {
       null => null,
       final Map map => VisualHint.fromJson(
-          Map<String, Object?>.from(map),
-          context: context,
-        ),
+        Map<String, Object?>.from(map),
+        context: context,
+      ),
       _ => throw FormatException('$context: "visual" obyekt bo’lishi kerak'),
     };
     final rawAnswers = json['answers'];
@@ -536,15 +546,12 @@ class Question {
     }
     final answers = List<AnswerCell>.unmodifiable([
       for (var i = 0; i < rawAnswers.length; i++)
-        AnswerCell.fromJson(
-          switch (rawAnswers[i]) {
-            final Map map => Map<String, Object?>.from(map),
-            _ => throw FormatException(
-                '$context: javob $i obyekt bo’lishi kerak',
-              ),
-          },
-          context: '$context, javob $i',
-        ),
+        AnswerCell.fromJson(switch (rawAnswers[i]) {
+          final Map map => Map<String, Object?>.from(map),
+          _ => throw FormatException(
+            '$context: javob $i obyekt bo’lishi kerak',
+          ),
+        }, context: '$context, javob $i'),
     ]);
     if (answers.toSet().length != answers.length) {
       throw FormatException('$context: javoblar takrorlanmasligi kerak');
@@ -578,8 +585,7 @@ class Question {
         // 3 + ? = c ko'rinishida natija "c" majburiy va a/b ga mos bo'lsin,
         // aks holda UI «3 + ? = null» kabi matn ko'rsatib qo'yadi.
         final c = _intFromJson(data['c'], field: 'data.c', context: context);
-        final expected =
-            type == QuestionType.addition ? a + b : a - b;
+        final expected = type == QuestionType.addition ? a + b : a - b;
         if (c != expected) {
           throw FormatException(
             '$context: "data.c" $expected bo’lishi kerak: $c',
@@ -635,13 +641,13 @@ class Question {
   AnswerCell get correctAnswer => answers[correctIndex];
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'type': type.name,
-        'data': data,
-        if (visual != null) 'visual': visual!.toJson(),
-        'answers': [for (final cell in answers) cell.toJson()],
-        'correctIndex': correctIndex,
-      };
+    'id': id,
+    'type': type.name,
+    'data': data,
+    if (visual != null) 'visual': visual!.toJson(),
+    'answers': [for (final cell in answers) cell.toJson()],
+    'correctIndex': correctIndex,
+  };
 }
 
 /// Bitta daraja (masalan "1-3" — 1-bob, 3-daraja).
@@ -690,14 +696,10 @@ class LevelDef {
             ),
       questions: List<Question>.unmodifiable([
         for (final rawQuestion in rawQuestions)
-          Question.fromJson(
-            switch (rawQuestion) {
-              final Map map => Map<String, Object?>.from(map),
-              _ => throw FormatException(
-                  '$context: savol obyekt bo’lishi kerak',
-                ),
-            },
-          ),
+          Question.fromJson(switch (rawQuestion) {
+            final Map map => Map<String, Object?>.from(map),
+            _ => throw FormatException('$context: savol obyekt bo’lishi kerak'),
+          }),
       ]),
     );
   }
@@ -717,14 +719,14 @@ class LevelDef {
   final List<Question> questions;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'chapter': chapter,
-        'index': index,
-        'timerEnabled': timerEnabled,
-        'timerSeconds': timerSeconds,
-        'shuffleAnswers': shuffleAnswers,
-        'questions': [for (final question in questions) question.toJson()],
-      };
+    'id': id,
+    'chapter': chapter,
+    'index': index,
+    'timerEnabled': timerEnabled,
+    'timerSeconds': timerSeconds,
+    'shuffleAnswers': shuffleAnswers,
+    'questions': [for (final question in questions) question.toJson()],
+  };
 }
 
 /// Bitta bob (6 daraja).
@@ -742,14 +744,12 @@ class ChapterDef {
       id: id,
       levels: List<LevelDef>.unmodifiable([
         for (final rawLevel in rawLevels)
-          LevelDef.fromJson(
-            switch (rawLevel) {
-              final Map map => Map<String, Object?>.from(map),
-              _ => throw FormatException(
-                  '$context: daraja obyekt bo’lishi kerak',
-                ),
-            },
-          ),
+          LevelDef.fromJson(switch (rawLevel) {
+            final Map map => Map<String, Object?>.from(map),
+            _ => throw FormatException(
+              '$context: daraja obyekt bo’lishi kerak',
+            ),
+          }),
       ]),
     );
   }
@@ -758,7 +758,7 @@ class ChapterDef {
   final List<LevelDef> levels;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'levels': [for (final level in levels) level.toJson()],
-      };
+    'id': id,
+    'levels': [for (final level in levels) level.toJson()],
+  };
 }

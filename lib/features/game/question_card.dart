@@ -41,35 +41,64 @@ class QuestionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 58, 16, 12),
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      // Pergament karta: iliq krem gradient, oltin-jigarrang jant.
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: FarmColors.cardBorder, width: 3),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFEF8), Color(0xFFFFF3D9)],
+        ),
+        border: Border.all(color: const Color(0xFFE5BE7A), width: 4),
         borderRadius: BorderRadius.circular(FarmRadius.card),
         boxShadow: const [
           BoxShadow(
-            color: Color.fromRGBO(90, 80, 40, .12),
-            offset: Offset(0, 4),
-            blurRadius: 14,
+            color: Color.fromRGBO(110, 70, 20, .22),
+            offset: Offset(0, 6),
+            blurRadius: 16,
           ),
         ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-            decoration: BoxDecoration(
-              color: FarmColors.tagGreenBg,
-              borderRadius: BorderRadius.circular(FarmRadius.pill),
-            ),
-            child: Text(
-              _tagFor(question.type, l10n),
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
-                color: FarmColors.tagGreenText,
-              ),
+          // Mavzu tegi — kichik yog'och taxtachada (Gemini rasmi).
+          SizedBox(
+            height: 30,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/images/ui/plank_small.webp',
+                    fit: BoxFit.fill,
+                    errorBuilder: (_, _, _) => DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: FarmColors.brown,
+                        borderRadius: BorderRadius.circular(FarmRadius.pill),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 2),
+                  child: Text(
+                    _tagFor(question.type, l10n),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.6,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(
+                          color: Color(0xCC5A3410),
+                          offset: Offset(0, 1),
+                          blurRadius: 1.5,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),

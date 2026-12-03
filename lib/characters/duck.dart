@@ -77,7 +77,14 @@ class DuckWidget extends StatelessWidget {
                 height: 30,
                 color: FarmColors.duckBody,
                 border: 2.5,
-                radius: cssPercentRadius(44, 30, tl: .6, tr: .5, br: .5, bl: .6),
+                radius: cssPercentRadius(
+                  44,
+                  30,
+                  tl: .6,
+                  tr: .5,
+                  br: .5,
+                  bl: .6,
+                ),
               ),
               // Qanot — tana ustida yotgan iliq soya yoy.
               cssBox(
@@ -87,7 +94,14 @@ class DuckWidget extends StatelessWidget {
                 height: 15,
                 color: FarmColors.duckWing,
                 border: 2.5,
-                radius: cssPercentRadius(22, 15, tl: .7, tr: .5, br: .7, bl: .5),
+                radius: cssPercentRadius(
+                  22,
+                  15,
+                  tl: .7,
+                  tr: .5,
+                  br: .7,
+                  bl: .5,
+                ),
                 rotateDeg: -6,
               ),
               // Bosh — chap-tepada dumaloq.
@@ -98,7 +112,14 @@ class DuckWidget extends StatelessWidget {
                 height: 24,
                 color: FarmColors.duckBody,
                 border: 2.5,
-                radius: cssPercentRadius(26, 24, tl: .5, tr: .5, br: .5, bl: .5),
+                radius: cssPercentRadius(
+                  26,
+                  24,
+                  tl: .5,
+                  tr: .5,
+                  br: .5,
+                  bl: .5,
+                ),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [

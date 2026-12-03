@@ -8,6 +8,7 @@ import 'package:math_farm/widgets/icons.dart';
 import 'package:math_farm/widgets/pill.dart';
 import 'package:math_farm/widgets/progress_bar.dart';
 import 'package:math_farm/widgets/speech_bubble.dart';
+import 'package:math_farm/widgets/art_image.dart';
 
 /// Dizayn-tizim vidjetlari testlari. pumpAndSettle ishlatilmaydi —
 /// barcha pump’lar aniq davomiylik bilan chegaralangan.
@@ -279,6 +280,40 @@ void main() {
   });
 
   group('Icons', () {
+    // Bu guruh kodda chizilgan zaxira ko'rinishni tekshiradi; ilovada
+    // ikonkalar Gemini rasmlari (ArtImage) bilan chiqadi.
+    setUp(() => ArtImage.enabled = false);
+    tearDown(() => ArtImage.enabled = true);
+
+    testWidgets('CoinIcon/HeartIcon/StarIcon use painted art by default',
+        (tester) async {
+      ArtImage.enabled = true;
+      await tester.pumpWidget(wrap(const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CoinIcon(size: 28),
+          HeartIcon(size: 20),
+          HeartIcon(size: 20, filled: false),
+          StarIcon(size: 20),
+        ],
+      )));
+      final names = tester
+          .widgetList<ArtImage>(find.byType(ArtImage))
+          .map((a) => a.name)
+          .toList();
+      expect(names, ['ic_coin', 'ic_heart', 'ic_heart', 'ic_star']);
+      expect(tester.getSize(find.byType(CoinIcon)), const Size(28, 28));
+      // Bo'sh yurak — xira (Opacity) variant.
+      expect(
+        find.descendant(
+          of: find.byType(HeartIcon).at(1),
+          matching: find.byType(Opacity),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('CoinIcon: coin circle with proportional border',
         (tester) async {
       await tester.pumpWidget(wrap(const CoinIcon(size: 28)));

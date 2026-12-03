@@ -93,14 +93,11 @@ class _LivingAnimalState extends State<LivingAnimal>
   }
 
   void _scheduleBlink() {
-    _blinkTimer = Timer(
-      Duration(milliseconds: 2000 + _rng.nextInt(4000)),
-      () {
-        // 15% hollarda qo'sh pirpirash.
-        _blinksLeft = _rng.nextDouble() < .15 ? 2 : 1;
-        _doBlink();
-      },
-    );
+    _blinkTimer = Timer(Duration(milliseconds: 2000 + _rng.nextInt(4000)), () {
+      // 15% hollarda qo'sh pirpirash.
+      _blinksLeft = _rng.nextDouble() < .15 ? 2 : 1;
+      _doBlink();
+    });
   }
 
   /// Ko'zni bir marta yumib-ochadi va keyingisini rejalashtiradi. Barcha

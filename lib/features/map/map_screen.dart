@@ -14,22 +14,17 @@ import '../../core/utils/dotted_path_painter.dart';
 import '../../effects/ambient_life.dart';
 import '../../effects/animal_life.dart';
 import '../../l10n/app_localizations.dart';
-import '../../scene/bush.dart';
-import '../../scene/cloud.dart';
 import '../../scene/decorations.dart';
-import '../../scene/fence.dart';
-import '../../scene/flowers.dart';
-import '../../scene/hill.dart';
 import '../../scene/sky.dart';
-import '../../scene/sun.dart';
 import '../../widgets/chunky_button.dart';
 import '../../widgets/speech_bubble.dart';
-import '../../scene/lock_icon.dart';
 import '../game/game_screen.dart';
 import '../purchase/full_unlock_sheet.dart';
 import 'chapter_banner.dart';
 import 'level_node.dart';
 import 'map_header.dart';
+import 'chapter_ground.dart';
+import 'trail_painter.dart';
 
 /// Sahna dizayn-fazosi (DottedPathPainter bilan bir xil): 390×500 (bir bob).
 const double _designW = 390;
@@ -107,12 +102,14 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<List<ChapterDef>> _loadContent() {
     return _repo.loadAll().onError((Object error, StackTrace st) {
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: error,
-        stack: st,
-        library: 'math_farm',
-        context: ErrorDescription('xarita kontentini yuklashda'),
-      ));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: st,
+          library: 'math_farm',
+          context: ErrorDescription('xarita kontentini yuklashda'),
+        ),
+      );
       Error.throwWithStackTrace(error, st);
     });
   }
@@ -162,7 +159,7 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: farmSkyGradient(),
+      decoration: farmSkyArt(),
       child: SafeArea(
         bottom: false,
         child: FutureBuilder<List<ChapterDef>>(
@@ -185,11 +182,10 @@ class _MapScreenState extends State<MapScreen> {
                 // oxirgi bobni emas, shu yopiq bobni ko'rsatadi.
                 final paywalled = active == null
                     ? chapters
-                        .where((c) => widget.store.isChapterPaywalled(c.id))
-                        .firstOrNull
+                          .where((c) => widget.store.isChapterPaywalled(c.id))
+                          .firstOrNull
                     : null;
-                final currentChapter =
-                    active?.$1 ?? paywalled ?? chapters.last;
+                final currentChapter = active?.$1 ?? paywalled ?? chapters.last;
                 final activeLevelId = active?.$2.id;
                 return Column(
                   children: [
@@ -221,27 +217,38 @@ class _MapScreenState extends State<MapScreen> {
                             return SingleChildScrollView(
                               controller: _scroll,
                               physics: const ClampingScrollPhysics(),
-                              child: Column(
+                              child: Stack(
                                 children: [
-                                  for (final chapter in ordered)
-                                    SizedBox(
-                                      width: constraints.maxWidth,
-                                      height: sectionH,
-                                      child: FittedBox(
-                                        fit: BoxFit.fill,
-                                        clipBehavior: Clip.none,
-                                        child: SizedBox(
-                                          width: _designW,
-                                          height: _designH,
-                                          child: _buildSection(
-                                            context,
-                                            chapter,
-                                            activeLevelId,
-                                            isTop: chapter == chapters.last,
+                                  _groundLayer(
+                                    ordered,
+                                    width: constraints.maxWidth,
+                                    scale: scale,
+                                    sectionH: sectionH,
+                                    top: chapters.last,
+                                  ),
+                                  Column(
+                                    children: [
+                                      for (final chapter in ordered)
+                                        SizedBox(
+                                          width: constraints.maxWidth,
+                                          height: sectionH,
+                                          child: FittedBox(
+                                            fit: BoxFit.fill,
+                                            clipBehavior: Clip.none,
+                                            child: SizedBox(
+                                              width: _designW,
+                                              height: _designH,
+                                              child: _buildSection(
+                                                context,
+                                                chapter,
+                                                activeLevelId,
+                                                isTop: chapter == chapters.last,
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             );
@@ -281,8 +288,9 @@ class _MapScreenState extends State<MapScreen> {
         _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
         _autoScrolled = true;
       } else if (triesLeft > 0) {
-        WidgetsBinding.instance
-            .addPostFrameCallback((_) => attempt(triesLeft - 1));
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => attempt(triesLeft - 1),
+        );
       }
     }
 
@@ -319,6 +327,76 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  /// Barcha boblarning rasmli o'tloq foni — seksiyalar bilan bir xil
+  /// balandlikda, ular OSTIDA. Eng tepadagi bobda fon osmon ostidan
+  /// (dizayn y=96) boshlanadi va yuqori cheti osmonga silliq o'tadi.
+  Widget _groundLayer(
+    List<ChapterDef> ordered, {
+    required double width,
+    required double scale,
+    required double sectionH,
+    required ChapterDef top,
+  }) {
+    return Column(
+      children: [
+        for (final chapter in ordered)
+          SizedBox(
+            width: width,
+            height: sectionH,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                if (chapter == top) ...[
+                  // Rasmli osmon (quyosh, bulutlar) — pastki qismi och
+                  // tumanga o'tadi, o'tloq ustiga silliq tushadi.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 217 * scale,
+                    child: Image.asset(
+                      'assets/images/ui/sky.webp',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 96 * scale,
+                    bottom: 0,
+                    child: ChapterGround(chapter: chapter.id, fadeTop: true),
+                  ),
+                ] else
+                  // Yuqoridagi bob foni ustiga 28px chiqib, FAQAT shu qismda silliq
+                  // o'tadi (chegaradan pastda to'liq shaffofsiz) —
+                  // boblar orasida chiziq ko'rinmaydi.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: -28 * scale,
+                    bottom: 0,
+                    child: ChapterGround(
+                      chapter: chapter.id,
+                      fadeTop: true,
+                      fadeExtent: 28 / 528,
+                    ),
+                  ),
+                // Tuproq yo'lak: tugunlar ostidan o'tadi; yuqoridagi bobga
+                // ulanadi (eng tepadagidan tashqari).
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: TrailPainter(connectAbove: chapter != top),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   /// Bitta bob seksiyasi (390×500): tepaliklar, yo'lak, tugunlar, bob yorlig'i
   /// va SHU BOBNING hayvonlari. [isTop] — eng tepadagi seksiya (osmon jonzotlari
   /// bir marta): quyosh, bulutlar, kapalaklar, gulchang.
@@ -333,62 +411,10 @@ class _MapScreenState extends State<MapScreen> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        if (isTop) ...[
-          const Positioned(left: 16, top: 2, child: Sun()),
-          const Positioned(
-            left: 0,
-            top: 10,
-            child: DriftingCloud(
-              travelWidth: _designW + 80,
-              period: Duration(seconds: 55),
-              initialPhase: .78,
-              child: Cloud.big(),
-            ),
-          ),
-          const Positioned(
-            left: 0,
-            top: 34,
-            child: DriftingCloud(
-              travelWidth: _designW + 80,
-              period: Duration(seconds: 38),
-              initialPhase: .42,
-              child: Cloud.small(),
-            ),
-          ),
-        ],
-        // Tepaliklar (o'tloq).
-        Positioned(
-          left: -_designW * .24,
-          top: 96,
-          child: const Hill(
-            width: _designW * 1.48,
-            height: 520,
-            color: FarmColors.grassLight,
-          ),
-        ),
-        Positioned(
-          left: -_designW * .20,
-          top: 150,
-          child: const Hill(
-            width: _designW * 1.40,
-            height: 560,
-            color: FarmColors.grass,
-          ),
-        ),
-        const Positioned(
-          left: 14,
-          right: 14,
-          top: 104,
-          child: FenceStrip(height: 40),
-        ),
-        const Positioned.fill(
-          child: CustomPaint(painter: DottedPathPainter()),
-        ),
+        // Osmon (quyosh, bulutlar), o'tloq va tuproq yo'lak — rasmli fon
+        // qatlamida (`_groundLayer`), seksiyalar OSTIDA.
+        const Positioned.fill(child: CustomPaint(painter: DottedPathPainter())),
         if (isTop) const Positioned.fill(child: DottedPathGlow()),
-        const Positioned(left: -16, bottom: -20, child: BushCluster.left()),
-        const Positioned(right: -20, bottom: -26, child: BushCluster.right()),
-        const Positioned(left: 36, top: 186, child: FlowerCluster.mapCluster1),
-        const Positioned(left: 70, top: 330, child: FlowerCluster.mapCluster2),
         if (isTop)
           const Positioned.fill(
             child: AmbientPollen(width: _designW, height: _designH),
@@ -396,23 +422,29 @@ class _MapScreenState extends State<MapScreen> {
         // Do'kondan qo'yilgan dekorlar — faqat 1-bobda (uy fermasi).
         if (chapter.id == 1) ..._decor(store),
         // Bob yorlig'i (qaysi bob ekanini bildiradi).
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 8,
-          child: Center(child: _chapterLabel(l10n, chapter.id)),
-        ),
+        Positioned(left: 8, top: 4, child: _chapterLabel(l10n, chapter.id)),
         // Shu bobning hayvonlari.
         ..._chapterAnimals(chapter, l10n),
         // Daraja tugunlari.
         ..._buildNodes(chapter, activeLevelId),
-        if (store.isChapterPaywalled(chapter.id))
+        if (store.isChapterPaywalled(chapter.id)) ...[
+          // Yopiq bob biroz xiralashadi (teginishni to'smaydi). Pastdagi
+          // bob OCHIQ bo'lsa, pastki cheti silliq o'tadi; u ham yopiq bo'lsa
+          // — xiralik uzluksiz davom etadi (oraliqda yorug' tasma yo'q).
+          Positioned.fill(
+            child: IgnorePointer(
+              child: _LockedVeil(
+                fadeBottom: !store.isChapterPaywalled(chapter.id - 1),
+              ),
+            ),
+          ),
           Positioned(
             left: 0,
             right: 0,
-            top: 160,
+            top: 150,
             child: Center(child: _paywallBadge(l10n)),
           ),
+        ],
         if (isTop)
           const Positioned.fill(
             child: AmbientFliers(width: _designW, height: _designH),
@@ -421,43 +453,76 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  /// Pullik bob ustidagi belgi: qulf + «To'liq versiyada» + «Ochish».
+  /// Pullik bob ustidagi yog'och taxta (Gemini rasmi, tepasida oltin qulf):
+  /// «To'liq versiyada» + «Ochish». Rasm bo'lmasa — oq karta.
   Widget _paywallBadge(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .92),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FarmColors.cardBorder, width: 3),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const LockIcon(),
-          const SizedBox(height: 6),
-          Text(
-            l10n.unlockChapterLocked,
+    const w = 206.0;
+    const h = w * 543 / 628; // board_lock.webp nisbati
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.unlockChapterLocked,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+            shadows: [
+              Shadow(
+                color: Color(0xCC5A3410),
+                offset: Offset(0, 1.5),
+                blurRadius: 2,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        ChunkyButton(
+          color: FarmColors.green,
+          darkColor: FarmColors.greenDark,
+          borderRadius: 14,
+          ledge: 4,
+          glossy: true,
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 9),
+          onPressed: _openUnlock,
+          child: Text(
+            l10n.unlockOpen,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: FarmColors.inkOlive,
+              color: Colors.white,
             ),
           ),
-          const SizedBox(height: 8),
-          ChunkyButton(
-            color: FarmColors.green,
-            darkColor: FarmColors.greenDark,
-            borderRadius: 14,
-            ledge: 4,
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-            onPressed: _openUnlock,
-            child: Text(
-              l10n.unlockOpen,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
+        ),
+      ],
+    );
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ui/board_lock.webp',
+              fit: BoxFit.fill,
+              errorBuilder: (_, _, _) => Container(
+                decoration: BoxDecoration(
+                  color: FarmColors.brown,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: FarmColors.brownDark, width: 3),
+                ),
               ),
+            ),
+          ),
+          // Qulf taxtaning tepasida — matn pastroqdan boshlanadi.
+          Positioned(
+            left: 16,
+            right: 16,
+            top: h * .30,
+            bottom: 12,
+            child: Center(
+              child: FittedBox(fit: BoxFit.scaleDown, child: content),
             ),
           ),
         ],
@@ -466,47 +531,79 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   List<Widget> _decor(ProgressStore store) => [
-        if (store.equippedFor('decor1') == 'flowerBed')
-          const Positioned(left: 8, top: 150, child: FlowerBed(size: 56)),
-        if (store.equippedFor('decor2') == 'tree')
-          const Positioned(right: 60, top: 250, child: AppleTree(size: 70)),
-        if (store.equippedFor('decor3') == 'hay')
-          const Positioned(left: 210, top: 330, child: HayStack(size: 50)),
-        if (store.equippedFor('decor4') == 'pond')
-          const Positioned(right: 100, top: 430, child: Pond(size: 64)),
-      ];
+    if (store.equippedFor('decor1') == 'flowerBed')
+      const Positioned(left: 8, top: 150, child: FlowerBed(size: 64)),
+    if (store.equippedFor('decor2') == 'tree')
+      const Positioned(right: 60, top: 250, child: AppleTree(size: 86)),
+    if (store.equippedFor('decor3') == 'hay')
+      const Positioned(left: 210, top: 330, child: HayStack(size: 62)),
+    if (store.equippedFor('decor4') == 'pond')
+      const Positioned(right: 100, top: 430, child: Pond(size: 78)),
+  ];
 
+  /// Bob nomi — chap tepadagi yog'och taxtachada (Gemini rasmi).
   Widget _chapterLabel(AppLocalizations l10n, int id) {
     final (name, _) = chapterNames(l10n, id);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .82),
-        borderRadius: BorderRadius.circular(FarmRadius.pill),
-        border: Border.all(color: FarmColors.cardBorder, width: 2),
-      ),
-      child: Text(
-        l10n.chapterTitle(id, name),
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: FarmColors.inkOlive,
-          letterSpacing: .5,
-        ),
+    const w = 150.0;
+    const h = w * 185 / 610; // plank_long.webp nisbati
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ui/plank_long.webp',
+              fit: BoxFit.fill,
+              errorBuilder: (_, _, _) => Container(
+                decoration: BoxDecoration(
+                  color: FarmColors.brown,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.chapterTitle(id, name),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: .6,
+                      shadows: [
+                        Shadow(
+                          color: Color(0xCC5A3410),
+                          offset: Offset(0, 1.2),
+                          blurRadius: 1.5,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   /// Hayvon ovozi (tur → SFX).
   Sfx _voiceOf(FarmAnimal kind) => switch (kind) {
-        FarmAnimal.cow => Sfx.cowMoo,
-        FarmAnimal.pig => Sfx.pigOink,
-        FarmAnimal.sheep => Sfx.sheepBaa,
-        FarmAnimal.chicken => Sfx.chickenCluck,
-        FarmAnimal.chick => Sfx.chickCheep,
-        FarmAnimal.duck => Sfx.duckQuack,
-        FarmAnimal.rabbit => Sfx.rabbitSqueak,
-      };
+    FarmAnimal.cow => Sfx.cowMoo,
+    FarmAnimal.pig => Sfx.pigOink,
+    FarmAnimal.sheep => Sfx.sheepBaa,
+    FarmAnimal.chicken => Sfx.chickenCluck,
+    FarmAnimal.chick => Sfx.chickCheep,
+    FarmAnimal.duck => Sfx.duckQuack,
+    FarmAnimal.rabbit => Sfx.rabbitSqueak,
+  };
 
   /// Sahnaga qo'yilgan tirik hayvon (bosiladi).
   Widget _placedAnimal(
@@ -574,8 +671,11 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  Widget _bubbleAt(double left, double top, String text) =>
-      Positioned(left: left, top: top, child: SpeechBubble(text: text));
+  Widget _bubbleAt(double left, double top, String text) => Positioned(
+    left: left,
+    top: top,
+    child: SpeechBubble(text: text),
+  );
 
   /// Har bob o'z hayvonlari to'plamini ko'rsatadi (ferma to'la). Har bobda
   /// 4–6 hayvon; 4/5-KO'LMAK/DALA o'rdak, 3/6-YAYLOV/BOG' quyon bilan boyitilgan.
@@ -614,8 +714,13 @@ class _MapScreenState extends State<MapScreen> {
           _placedAnimal(FarmAnimal.sheep, right: 8, top: 150, size: 68),
           _placedAnimal(FarmAnimal.duck, left: 138, top: 448, size: 62),
           _bubbleAt(150, 414, l10n.bubbleDuckHi),
-          _placedAnimal(FarmAnimal.duck, left: 206, top: 458, size: 46,
-              mirrored: true),
+          _placedAnimal(
+            FarmAnimal.duck,
+            left: 206,
+            top: 458,
+            size: 46,
+            mirrored: true,
+          ),
         ];
       case 5: // DALA — sigir, qo'y, jo'ja, o'rdak
         return [
@@ -633,8 +738,13 @@ class _MapScreenState extends State<MapScreen> {
           _chickPair(left: 132, top: 452),
           _placedAnimal(FarmAnimal.rabbit, right: 18, top: 150, size: 56),
           _bubbleAt(286, 118, l10n.bubbleRabbitHi),
-          _placedAnimal(FarmAnimal.rabbit, left: 20, top: 452, size: 46,
-              mirrored: true),
+          _placedAnimal(
+            FarmAnimal.rabbit,
+            left: 20,
+            top: 452,
+            size: 46,
+            mirrored: true,
+          ),
         ];
     }
   }
@@ -665,7 +775,8 @@ class _MapScreenState extends State<MapScreen> {
       nodes.add(
         Positioned(
           left: anchor.dx - size.width / 2,
-          top: anchor.dy -
+          top:
+              anchor.dy -
               d / 2 -
               (active && !ctaBelow ? LevelNode.ctaExtent : 0),
           child: LevelNode(
@@ -673,8 +784,9 @@ class _MapScreenState extends State<MapScreen> {
             state: state,
             stars: stars,
             ctaBelow: ctaBelow,
-            onPlay:
-                state == LevelNodeState.locked ? null : () => _playLevel(level),
+            onPlay: state == LevelNodeState.locked
+                ? null
+                : () => _playLevel(level),
             onLockedTap: paywalled ? _openUnlock : null,
           ),
         ),
@@ -719,4 +831,28 @@ class _MapScreenState extends State<MapScreen> {
   /// Teginishdan keyin ~0.75s «quvnoq» ifoda (aks holda idle).
   AnimalExpression _expr(FarmAnimal kind) =>
       _happy.contains(kind) ? AnimalExpression.happy : AnimalExpression.idle;
+}
+
+/// Pullik bob ustidagi yengil xiralik.
+class _LockedVeil extends StatelessWidget {
+  const _LockedVeil({required this.fadeBottom});
+
+  final bool fadeBottom;
+
+  static const _c = Color(0x2E2E4A1A);
+
+  @override
+  Widget build(BuildContext context) {
+    if (!fadeBottom) return const ColoredBox(color: _c);
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_c, _c, Color(0x002E4A1A)],
+          stops: [0, .82, 1],
+        ),
+      ),
+    );
+  }
 }

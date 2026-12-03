@@ -24,9 +24,13 @@ class FailOverlay extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 32),
             padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFFEF8), Color(0xFFFFF0D2)],
+              ),
               borderRadius: BorderRadius.circular(FarmRadius.overlayCard),
-              border: Border.all(color: FarmColors.cardBorder, width: 3),
+              border: Border.all(color: const Color(0xFFE5BE7A), width: 4),
               boxShadow: const [
                 BoxShadow(
                   color: Color.fromRGBO(180, 120, 40, .18),
@@ -61,6 +65,7 @@ class FailOverlay extends StatelessWidget {
                     darkColor: FarmColors.greenDark,
                     borderRadius: 16,
                     minHeight: 50,
+                    glossy: true,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,

@@ -581,4 +581,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreNothing => 'No purchases to restore';
+
+  @override
+  String get stickerAlbumTitle => 'Sticker album';
+
+  @override
+  String stickerAlbumProgress(int n, int total) {
+    return '$n of $total stickers';
+  }
+
+  @override
+  String get stickerNew => 'New sticker!';
+
+  @override
+  String get stickerAdded => 'Added to your album';
+
+  @override
+  String get stickerLockedHint => 'Finish the level to get it!';
+
+  @override
+  String get stickerOpenAlbum => 'Open album';
 }

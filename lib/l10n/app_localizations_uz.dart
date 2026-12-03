@@ -579,4 +579,24 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get restoreNothing => 'Tiklanadigan xarid topilmadi';
+
+  @override
+  String get stickerAlbumTitle => 'Stiker albomi';
+
+  @override
+  String stickerAlbumProgress(int n, int total) {
+    return '$n / $total ta stiker';
+  }
+
+  @override
+  String get stickerNew => 'Yangi stiker!';
+
+  @override
+  String get stickerAdded => 'Albomga qo’shildi';
+
+  @override
+  String get stickerLockedHint => 'Bosqichni tugat — stikerni ol!';
+
+  @override
+  String get stickerOpenAlbum => 'Albomni ochish';
 }

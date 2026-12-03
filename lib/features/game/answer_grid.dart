@@ -42,8 +42,7 @@ class AnswerGrid extends StatefulWidget {
   State<AnswerGrid> createState() => _AnswerGridState();
 }
 
-class _AnswerGridState extends State<AnswerGrid>
-    with TickerProviderStateMixin {
+class _AnswerGridState extends State<AnswerGrid> with TickerProviderStateMixin {
   /// Tugma ranglari tartibi (prototip): qizil/yashil/ko‘k/sariq.
   static const _colors = [
     (FarmColors.red, FarmColors.redDark),
@@ -116,9 +115,18 @@ class _AnswerGridState extends State<AnswerGrid>
       return Text(
         '${cell.number}',
         style: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.w600,
+          fontSize: 32,
+          fontWeight: FontWeight.w800,
           color: fg,
+          shadows: fg == Colors.white
+              ? const [
+                  Shadow(
+                    color: Color(0x66000000),
+                    offset: Offset(0, 2),
+                    blurRadius: 2,
+                  ),
+                ]
+              : null,
         ),
       );
     }
@@ -126,44 +134,41 @@ class _AnswerGridState extends State<AnswerGrid>
     // kvadrat 40 r8, romb 34 rotate 45° r7.
     return switch (cell.shape!) {
       ShapeKind.triangle => TriangleWidget(
-          width: 48,
-          height: 40,
-          color: fg,
-          direction: TriangleDirection.up,
-        ),
+        width: 48,
+        height: 40,
+        color: fg,
+        direction: TriangleDirection.up,
+      ),
       ShapeKind.circle => Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: fg,
-            shape: BoxShape.circle,
-          ),
-        ),
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+      ),
       ShapeKind.square => Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: fg,
-            borderRadius: BorderRadius.circular(8),
-          ),
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: fg,
+          borderRadius: BorderRadius.circular(8),
         ),
+      ),
       ShapeKind.diamond => SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(
-            child: Transform.rotate(
-              angle: math.pi / 4,
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: fg,
-                  borderRadius: BorderRadius.circular(7),
-                ),
+        width: 48,
+        height: 48,
+        child: Center(
+          child: Transform.rotate(
+            angle: math.pi / 4,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: fg,
+                borderRadius: BorderRadius.circular(7),
               ),
             ),
           ),
         ),
+      ),
     };
   }
 
@@ -174,7 +179,8 @@ class _AnswerGridState extends State<AnswerGrid>
     final isDisabled = widget.disabledIndexes.contains(i);
     final isSelectedWrong =
         i == widget.selectedIndex && phase == QuizPhase.feedbackWrong;
-    final isCorrectShown = i == widget.correctIndex &&
+    final isCorrectShown =
+        i == widget.correctIndex &&
         (phase == QuizPhase.feedbackCorrect ||
             phase == QuizPhase.feedbackReveal);
 
@@ -186,10 +192,8 @@ class _AnswerGridState extends State<AnswerGrid>
       (color, dark) = (FarmColors.mud, FarmColors.mudDark);
     }
 
-    final dimmed = _inFeedback &&
-        i != widget.selectedIndex &&
-        !isCorrectShown &&
-        !isFaded;
+    final dimmed =
+        _inFeedback && i != widget.selectedIndex && !isCorrectShown && !isFaded;
 
     final cell = widget.answers[i];
     final l10n = AppLocalizations.of(context);
@@ -206,6 +210,7 @@ class _AnswerGridState extends State<AnswerGrid>
       borderRadius: FarmRadius.answerButton,
       ledge: 5,
       minHeight: 78,
+      glossy: true,
       enabled: phase == QuizPhase.question && !isDisabled,
       dimmed: dimmed,
       onPressed: () => widget.onSelect(i),
@@ -217,23 +222,19 @@ class _AnswerGridState extends State<AnswerGrid>
         animation: _shakeCtrl,
         builder: (context, child) => Transform.translate(
           // CSS shakeX: 0/−7/+7/−7/+7/0 — ikki to‘liq sinus sikli.
-          offset: Offset(
-            -math.sin(_shakeCtrl.value * math.pi * 4) * 7,
-            0,
-          ),
+          offset: Offset(-math.sin(_shakeCtrl.value * math.pi * 4) * 7, 0),
           child: child,
         ),
         child: button,
       );
     } else if (isCorrectShown) {
-      final seq =
-          phase == QuizPhase.feedbackCorrect ? _popSelected : _popReveal;
+      final seq = phase == QuizPhase.feedbackCorrect
+          ? _popSelected
+          : _popReveal;
       button = AnimatedBuilder(
         animation: _popCtrl,
-        builder: (context, child) => Transform.scale(
-          scale: seq.transform(_popCtrl.value),
-          child: child,
-        ),
+        builder: (context, child) =>
+            Transform.scale(scale: seq.transform(_popCtrl.value), child: child),
         child: button,
       );
     }
