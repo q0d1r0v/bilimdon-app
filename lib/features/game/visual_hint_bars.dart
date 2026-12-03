@@ -89,13 +89,7 @@ class CompareBarsHint extends StatelessWidget {
     );
   }
 
-  Widget _column(
-    HintItem item,
-    int i,
-    int value,
-    double barW,
-    int maxValue,
-  ) {
+  Widget _column(HintItem item, int i, int value, double barW, int maxValue) {
     final h = barHeight(value, maxValue);
     return SizedBox(
       width: barW,

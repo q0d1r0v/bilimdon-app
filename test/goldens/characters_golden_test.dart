@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:math_farm/characters/animal.dart';
+import 'package:math_farm/characters/sprite_animal.dart';
 import 'package:math_farm/scene/barn.dart';
 import 'package:math_farm/scene/decorations.dart';
 import 'package:math_farm/widgets/chunky_button.dart';
 import 'package:math_farm/widgets/icons.dart';
+import 'package:math_farm/widgets/art_image.dart';
 
 /// «Design buzilmasin» avtomat nazorati: personajlar va asosiy
 /// dizayn-atomlar golden rasmlarga qotirilgan. Radius/rang/burilishdagi
@@ -13,6 +15,11 @@ import 'package:math_farm/widgets/icons.dart';
 /// DIQQAT: goldenlar shu Linux muhitida yaratilgan — boshqa OS'da
 /// piksel farqi bo'lishi mumkin; yangilash: flutter test --update-goldens.
 void main() {
+  // Bu fayl kodda CHIZILGAN personajlarni tekshiradi (spraytlar —
+  // sprite_animal_test.dart).
+  setUpAll(() => AnimalArt.useSprites = false);
+  tearDownAll(() => AnimalArt.useSprites = true);
+
   Widget host(Widget child, {Color bg = const Color(0xFF8FD0F8)}) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -150,6 +157,9 @@ void main() {
   });
 
   testWidgets('ikonkalar va dekorlar', (tester) async {
+    // Golden — kodda chizilgan zaxira ko'rinish (rasmlarsiz).
+    ArtImage.enabled = false;
+    addTearDown(() => ArtImage.enabled = true);
     await tester.pumpWidget(
       host(
         const Row(

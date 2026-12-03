@@ -88,8 +88,16 @@ class _SwayState extends State<Sway> with SingleTickerProviderStateMixin {
 // ── Gulchang zarralari ───────────────────────────────────────────────────────
 
 class _Mote {
-  const _Mote(this.x, this.r, this.speed, this.sway, this.swayFreq, this.phase,
-      this.white, this.alpha);
+  const _Mote(
+    this.x,
+    this.r,
+    this.speed,
+    this.sway,
+    this.swayFreq,
+    this.phase,
+    this.white,
+    this.alpha,
+  );
   final double x, r, speed, sway, swayFreq, phase, alpha;
   final bool white;
 }
@@ -119,10 +127,7 @@ class _AmbientPollenState extends State<AmbientPollen>
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 9),
-    );
+    _c = AnimationController(vsync: this, duration: const Duration(seconds: 9));
     final rng = math.Random(7);
     _motes = List.generate(widget.count, (_) {
       return _Mote(
@@ -219,9 +224,18 @@ class _AmbientFliersState extends State<AmbientFliers>
   @override
   void initState() {
     super.initState();
-    _roam = AnimationController(vsync: this, duration: const Duration(seconds: 17));
-    _flap = AnimationController(vsync: this, duration: const Duration(milliseconds: 190));
-    _bird = AnimationController(vsync: this, duration: const Duration(seconds: 24));
+    _roam = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 17),
+    );
+    _flap = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 190),
+    );
+    _bird = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 24),
+    );
   }
 
   @override
@@ -275,14 +289,38 @@ class _FliersPainter extends CustomPainter {
     final wing2 = Paint()..color = color.withValues(alpha: 0.6);
     // Yuqori qanotlar
     canvas.drawOval(
-        Rect.fromCenter(center: c + Offset(-ww, -s * .18), width: ww * 1.5, height: s), wing);
+      Rect.fromCenter(
+        center: c + Offset(-ww, -s * .18),
+        width: ww * 1.5,
+        height: s,
+      ),
+      wing,
+    );
     canvas.drawOval(
-        Rect.fromCenter(center: c + Offset(ww, -s * .18), width: ww * 1.5, height: s), wing);
+      Rect.fromCenter(
+        center: c + Offset(ww, -s * .18),
+        width: ww * 1.5,
+        height: s,
+      ),
+      wing,
+    );
     // Pastki qanotlar
     canvas.drawOval(
-        Rect.fromCenter(center: c + Offset(-ww * .7, s * .3), width: ww * 1.1, height: s * .7), wing2);
+      Rect.fromCenter(
+        center: c + Offset(-ww * .7, s * .3),
+        width: ww * 1.1,
+        height: s * .7,
+      ),
+      wing2,
+    );
     canvas.drawOval(
-        Rect.fromCenter(center: c + Offset(ww * .7, s * .3), width: ww * 1.1, height: s * .7), wing2);
+      Rect.fromCenter(
+        center: c + Offset(ww * .7, s * .3),
+        width: ww * 1.1,
+        height: s * .7,
+      ),
+      wing2,
+    );
     // Tana
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -291,21 +329,6 @@ class _FliersPainter extends CustomPainter {
       ),
       Paint()..color = FarmColors.outline.withValues(alpha: 0.7),
     );
-  }
-
-  void _birdAt(Canvas canvas, Offset c, double wing) {
-    final paint = Paint()
-      ..color = FarmColors.inkGray.withValues(alpha: 0.5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round;
-    const span = 9.0;
-    final dip = 2.5 + 3.5 * wing;
-    final path = Path()
-      ..moveTo(c.dx - span, c.dy)
-      ..quadraticBezierTo(c.dx - span * .5, c.dy - dip, c.dx, c.dy)
-      ..quadraticBezierTo(c.dx + span * .5, c.dy - dip, c.dx + span, c.dy);
-    canvas.drawPath(path, paint);
   }
 
   @override
@@ -323,14 +346,8 @@ class _FliersPainter extends CustomPainter {
       size.height * .52 + math.cos(_tau * 1.6 * rb) * (size.height * .14),
     );
     _butterfly(canvas, bPos, 12, FarmColors.redGradTop, flap * 0.9 + 0.05);
-    // Qush — davrning boshida (~7s) chapdan o'ngga uchadi, keyin uzoq tanaffus.
-    if (bird < 0.3) {
-      final p = bird / 0.3;
-      final x = -20 + p * (size.width + 40);
-      final y = 46 + math.sin(p * math.pi * 2) * 6;
-      final wing = (math.sin(bird * _tau * 9) + 1) / 2;
-      _birdAt(canvas, Offset(x, y), wing);
-    }
+    // Qushlar endi rasmli osmonda (assets/images/ui/sky.webp) — kod
+    // bilan chizilgan qush yo'q.
   }
 
   @override
@@ -384,9 +401,7 @@ class _DottedPathGlowState extends State<DottedPathGlow>
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _c,
-          builder: (context, _) => CustomPaint(
-            painter: _GlowPainter(_c.value),
-          ),
+          builder: (context, _) => CustomPaint(painter: _GlowPainter(_c.value)),
         ),
       ),
     );

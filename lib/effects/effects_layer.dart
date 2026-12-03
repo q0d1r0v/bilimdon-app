@@ -66,8 +66,7 @@ class EffectsGame extends FlameGame {
             // -30°..-150° — yuqoriga konus
             final angle = (-30 - _rng.nextDouble() * 120) * math.pi / 180;
             final speed = 180 + _rng.nextDouble() * 140;
-            final velocity =
-                Vector2(math.cos(angle), math.sin(angle)) * speed;
+            final velocity = Vector2(math.cos(angle), math.sin(angle)) * speed;
             final color = _confettiColors[i % _confettiColors.length];
             final isSquare = i.isEven;
             final size = 3 + _rng.nextDouble() * 3;
@@ -180,8 +179,9 @@ class EffectsGame extends FlameGame {
               final total = 0.55 + delaySec;
               final t0 = delaySec / total;
               if (raw < t0) return; // stagger kutish
-              final t = Curves.easeIn
-                  .transform(((raw - t0) / (1 - t0)).clamp(0.0, 1.0));
+              final t = Curves.easeIn.transform(
+                ((raw - t0) / (1 - t0)).clamp(0.0, 1.0),
+              );
               // Kvadratik Bézier
               final p = Offset(
                 _bez(from.dx, control.dx, to.dx, t),
@@ -189,16 +189,8 @@ class EffectsGame extends FlameGame {
               );
               final scale = 1 - 0.3 * t;
               final r = 6.0 * scale;
-              canvas.drawCircle(
-                p,
-                r,
-                Paint()..color = FarmColors.coinBorder,
-              );
-              canvas.drawCircle(
-                p,
-                r - 1.6,
-                Paint()..color = FarmColors.coin,
-              );
+              canvas.drawCircle(p, r, Paint()..color = FarmColors.coinBorder);
+              canvas.drawCircle(p, r - 1.6, Paint()..color = FarmColors.coin);
               if (t >= 1 && !arrived) {
                 arrived = true;
                 onArrive?.call();
@@ -223,9 +215,7 @@ class EffectsOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
-      child: IgnorePointer(
-        child: GameWidget(game: game),
-      ),
+      child: IgnorePointer(child: GameWidget(game: game)),
     );
   }
 }

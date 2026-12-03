@@ -1125,6 +1125,42 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Tiklanadigan xarid topilmadi'**
   String get restoreNothing;
+
+  /// No description provided for @stickerAlbumTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Stiker albomi'**
+  String get stickerAlbumTitle;
+
+  /// No description provided for @stickerAlbumProgress.
+  ///
+  /// In uz, this message translates to:
+  /// **'{n} / {total} ta stiker'**
+  String stickerAlbumProgress(int n, int total);
+
+  /// No description provided for @stickerNew.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yangi stiker!'**
+  String get stickerNew;
+
+  /// No description provided for @stickerAdded.
+  ///
+  /// In uz, this message translates to:
+  /// **'Albomga qo’shildi'**
+  String get stickerAdded;
+
+  /// No description provided for @stickerLockedHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bosqichni tugat — stikerni ol!'**
+  String get stickerLockedHint;
+
+  /// No description provided for @stickerOpenAlbum.
+  ///
+  /// In uz, this message translates to:
+  /// **'Albomni ochish'**
+  String get stickerOpenAlbum;
 }
 
 class _AppLocalizationsDelegate

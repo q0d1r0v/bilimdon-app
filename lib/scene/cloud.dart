@@ -9,16 +9,16 @@ import '../core/utils/css_shapes.dart';
 /// kichik — 30×13, opacity .8, klonsiz.
 class Cloud extends StatelessWidget {
   const Cloud.big({super.key})
-      : width = 38,
-        height = 16,
-        opacity = .95,
-        withClones = true;
+    : width = 38,
+      height = 16,
+      opacity = .95,
+      withClones = true;
 
   const Cloud.small({super.key})
-      : width = 30,
-        height = 13,
-        opacity = .8,
-        withClones = false;
+    : width = 30,
+      height = 13,
+      opacity = .8,
+      withClones = false;
 
   final double width;
   final double height;
@@ -35,10 +35,7 @@ class Cloud extends StatelessWidget {
         color: white,
         borderRadius: BorderRadius.circular(FarmRadius.pill),
         boxShadow: withClones
-            ? [
-                cloneShadow(26, 6, -4, white),
-                cloneShadow(-20, 8, -6, white),
-              ]
+            ? [cloneShadow(26, 6, -4, white), cloneShadow(-20, 8, -6, white)]
             : null,
       ),
     );

@@ -10,13 +10,13 @@ import '../../widgets/chunky_button.dart';
 /// Bob raqami (1..6) → (NOM, mavzu). Banner/xarita/mundarija shu yagona
 /// manbadan foydalanadi.
 (String, String) chapterNames(AppLocalizations l10n, int id) => switch (id) {
-      1 => (l10n.chapter1Name, l10n.chapter1Sub),
-      2 => (l10n.chapter2Name, l10n.chapter2Sub),
-      3 => (l10n.chapter3Name, l10n.chapter3Sub),
-      4 => (l10n.chapter4Name, l10n.chapter4Sub),
-      5 => (l10n.chapter5Name, l10n.chapter5Sub),
-      _ => (l10n.chapter6Name, l10n.chapter6Sub),
-    };
+  1 => (l10n.chapter1Name, l10n.chapter1Sub),
+  2 => (l10n.chapter2Name, l10n.chapter2Sub),
+  3 => (l10n.chapter3Name, l10n.chapter3Sub),
+  4 => (l10n.chapter4Name, l10n.chapter4Sub),
+  5 => (l10n.chapter5Name, l10n.chapter5Sub),
+  _ => (l10n.chapter6Name, l10n.chapter6Sub),
+};
 
 /// Bob banneri (DESIGN_SPEC "Ekran 1", Bob banneri): 135° qizil gradient,
 /// 3px oq jant, radius 18; molxona ikonkasi + bob nomi + jo’ja.

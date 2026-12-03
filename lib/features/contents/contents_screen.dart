@@ -7,6 +7,7 @@ import '../../scene/lock_icon.dart';
 import '../../scene/sky.dart';
 import '../../widgets/icons.dart';
 import '../map/chapter_banner.dart';
+import '../../widgets/chapter_cover.dart';
 
 /// Mundarija (Reyting o'rniga): butun kurikulum — boblar, ichidagi daraja
 /// mavzulari, jarayon (yulduzlar) va joriy o'rin. Faqat ko'rish uchun
@@ -71,7 +72,7 @@ class ContentsScreen extends StatelessWidget {
       // Ko'k osmon ekranning ikkala yoniga to'liq cho'zilsin (tashqi Column
       // markazga tortmasin) — status bar ortiga ham kiradi.
       width: double.infinity,
-      decoration: farmSkyGradient(),
+      decoration: farmSkyArt(),
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -136,6 +137,8 @@ class ContentsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          ChapterCover(chapter: ch),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -192,8 +195,8 @@ class ContentsScreen extends StatelessWidget {
     final Color numBg = done
         ? FarmColors.green
         : current
-            ? FarmColors.red
-            : FarmColors.lockedBeige;
+        ? FarmColors.red
+        : FarmColors.lockedBeige;
     final Color numFg = locked ? FarmColors.lockIcon : Colors.white;
 
     return Container(
@@ -202,9 +205,7 @@ class ContentsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: current ? FarmColors.tagGreenBg : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
-        border: current
-            ? Border.all(color: FarmColors.green, width: 2)
-            : null,
+        border: current ? Border.all(color: FarmColors.green, width: 2) : null,
       ),
       child: Row(
         children: [
@@ -236,10 +237,7 @@ class ContentsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          if (locked)
-            const LockIcon()
-          else
-            StarRatingPill(stars: stars),
+          if (locked) const LockIcon() else StarRatingPill(stars: stars),
         ],
       ),
     );
@@ -249,41 +247,41 @@ class ContentsScreen extends StatelessWidget {
       chapterNames(l10n, id);
 
   String _topic(AppLocalizations l10n, int ch, int idx) => switch ('$ch-$idx') {
-        '1-1' => l10n.topic_1_1,
-        '1-2' => l10n.topic_1_2,
-        '1-3' => l10n.topic_1_3,
-        '1-4' => l10n.topic_1_4,
-        '1-5' => l10n.topic_1_5,
-        '1-6' => l10n.topic_1_6,
-        '2-1' => l10n.topic_2_1,
-        '2-2' => l10n.topic_2_2,
-        '2-3' => l10n.topic_2_3,
-        '2-4' => l10n.topic_2_4,
-        '2-5' => l10n.topic_2_5,
-        '2-6' => l10n.topic_2_6,
-        '3-1' => l10n.topic_3_1,
-        '3-2' => l10n.topic_3_2,
-        '3-3' => l10n.topic_3_3,
-        '3-4' => l10n.topic_3_4,
-        '3-5' => l10n.topic_3_5,
-        '3-6' => l10n.topic_3_6,
-        '4-1' => l10n.topic_4_1,
-        '4-2' => l10n.topic_4_2,
-        '4-3' => l10n.topic_4_3,
-        '4-4' => l10n.topic_4_4,
-        '4-5' => l10n.topic_4_5,
-        '4-6' => l10n.topic_4_6,
-        '5-1' => l10n.topic_5_1,
-        '5-2' => l10n.topic_5_2,
-        '5-3' => l10n.topic_5_3,
-        '5-4' => l10n.topic_5_4,
-        '5-5' => l10n.topic_5_5,
-        '5-6' => l10n.topic_5_6,
-        '6-1' => l10n.topic_6_1,
-        '6-2' => l10n.topic_6_2,
-        '6-3' => l10n.topic_6_3,
-        '6-4' => l10n.topic_6_4,
-        '6-5' => l10n.topic_6_5,
-        _ => l10n.topic_6_6,
-      };
+    '1-1' => l10n.topic_1_1,
+    '1-2' => l10n.topic_1_2,
+    '1-3' => l10n.topic_1_3,
+    '1-4' => l10n.topic_1_4,
+    '1-5' => l10n.topic_1_5,
+    '1-6' => l10n.topic_1_6,
+    '2-1' => l10n.topic_2_1,
+    '2-2' => l10n.topic_2_2,
+    '2-3' => l10n.topic_2_3,
+    '2-4' => l10n.topic_2_4,
+    '2-5' => l10n.topic_2_5,
+    '2-6' => l10n.topic_2_6,
+    '3-1' => l10n.topic_3_1,
+    '3-2' => l10n.topic_3_2,
+    '3-3' => l10n.topic_3_3,
+    '3-4' => l10n.topic_3_4,
+    '3-5' => l10n.topic_3_5,
+    '3-6' => l10n.topic_3_6,
+    '4-1' => l10n.topic_4_1,
+    '4-2' => l10n.topic_4_2,
+    '4-3' => l10n.topic_4_3,
+    '4-4' => l10n.topic_4_4,
+    '4-5' => l10n.topic_4_5,
+    '4-6' => l10n.topic_4_6,
+    '5-1' => l10n.topic_5_1,
+    '5-2' => l10n.topic_5_2,
+    '5-3' => l10n.topic_5_3,
+    '5-4' => l10n.topic_5_4,
+    '5-5' => l10n.topic_5_5,
+    '5-6' => l10n.topic_5_6,
+    '6-1' => l10n.topic_6_1,
+    '6-2' => l10n.topic_6_2,
+    '6-3' => l10n.topic_6_3,
+    '6-4' => l10n.topic_6_4,
+    '6-5' => l10n.topic_6_5,
+    _ => l10n.topic_6_6,
+  };
 }

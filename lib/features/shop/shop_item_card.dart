@@ -3,15 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../characters/animal.dart';
-import '../../characters/chick.dart';
-import '../../characters/cow.dart';
-import '../../characters/pig.dart';
-import '../../characters/sheep.dart';
 import '../../core/audio/audio_service.dart';
 import '../../core/persistence/progress_store.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../../scene/decorations.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/chunky_button.dart';
 import '../../widgets/icons.dart';
 import '../../widgets/speech_bubble.dart';
@@ -41,8 +38,10 @@ class _ShopItemCardState extends State<ShopItemCard>
   @override
   void initState() {
     super.initState();
-    _shakeController =
-        AnimationController(vsync: this, duration: FarmAnim.shakeX);
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: FarmAnim.shakeX,
+    );
     // DESIGN_SPEC shakeX: 0/−7/+7/−7/+7/0 (20/40/60/80%).
     _shakeX = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0, end: -7), weight: 20),
@@ -51,15 +50,12 @@ class _ShopItemCardState extends State<ShopItemCard>
       TweenSequenceItem(tween: Tween(begin: -7, end: 7), weight: 20),
       TweenSequenceItem(tween: Tween(begin: 7, end: 0), weight: 20),
     ]).animate(_shakeController);
-    _popController =
-        AnimationController(vsync: this, duration: FarmAnim.popIn);
+    _popController = AnimationController(vsync: this, duration: FarmAnim.popIn);
     // Kichik popIn: 1 → 1.12 → 1 (sotib olingandan keyin).
     _popScale = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 1, end: 1.12), weight: 70),
       TweenSequenceItem(tween: Tween(begin: 1.12, end: 1), weight: 30),
-    ]).animate(
-      CurvedAnimation(parent: _popController, curve: Curves.easeOut),
-    );
+    ]).animate(CurvedAnimation(parent: _popController, curve: Curves.easeOut));
   }
 
   @override
@@ -208,6 +204,7 @@ class _ShopItemCardState extends State<ShopItemCard>
       borderRadius: 14,
       ledge: 4,
       minHeight: 44,
+      glossy: true,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       onPressed: _onBuy,
       child: Row(
@@ -242,6 +239,7 @@ class _ShopItemCardState extends State<ShopItemCard>
       borderRadius: 14,
       ledge: 4,
       minHeight: 44,
+      glossy: true,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       onPressed: onPressed,
       child: Text(
@@ -261,41 +259,61 @@ class _ShopItemCardState extends State<ShopItemCard>
   /// 72px preview: dekor — bezak widgeti, aksessuar — hayvon buyum bilan.
   Widget _preview(String id) {
     return switch (id) {
-      'flowerBed' => const FlowerBed(size: 56),
-      'tree' => const AppleTree(size: 64),
-      'hay' => const HayStack(size: 52),
-      'pond' => const Pond(size: 58),
-      'cowHat' =>
-        const CowWidget(size: 56, accessory: AnimalAccessory.cowHat),
-      'chickBow' =>
-        const ChickWidget(size: 44, accessory: AnimalAccessory.chickBow),
-      'pigGlasses' =>
-        const PigWidget(size: 52, accessory: AnimalAccessory.pigGlasses),
-      'sheepScarf' =>
-        const SheepWidget(size: 50, accessory: AnimalAccessory.sheepScarf),
-      'powerHeart' => const HeartIcon(size: 46, filled: true),
-      'powerHint' =>
-        const Icon(Icons.lightbulb, size: 44, color: FarmColors.yellow),
-      'powerSkip' => const Icon(
+      'flowerBed' => const FlowerBed(size: 66),
+      'tree' => const AppleTree(size: 70),
+      'hay' => const HayStack(size: 64),
+      'pond' => const Pond(size: 70),
+      'cowHat' => buildAnimal(
+        FarmAnimal.cow,
+        size: 56,
+        accessory: AnimalAccessory.cowHat,
+      ),
+      'chickBow' => buildAnimal(
+        FarmAnimal.chick,
+        size: 44,
+        accessory: AnimalAccessory.chickBow,
+      ),
+      'pigGlasses' => buildAnimal(
+        FarmAnimal.pig,
+        size: 52,
+        accessory: AnimalAccessory.pigGlasses,
+      ),
+      'sheepScarf' => buildAnimal(
+        FarmAnimal.sheep,
+        size: 50,
+        accessory: AnimalAccessory.sheepScarf,
+      ),
+      'powerHeart' => const HeartIcon(size: 56, filled: true),
+      'powerHint' => ArtImage(
+        'ic_hint',
+        size: 60,
+        fallback: (_) =>
+            const Icon(Icons.lightbulb, size: 44, color: FarmColors.yellow),
+      ),
+      'powerSkip' => ArtImage(
+        'ic_skip',
+        size: 56,
+        fallback: (_) => const Icon(
           Icons.fast_forward_rounded,
           size: 44,
           color: FarmColors.blue,
         ),
+      ),
       'powerCoinX2' => const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CoinIcon(size: 40),
-            SizedBox(width: 4),
-            Text(
-              '×2',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: FarmColors.coinText,
-              ),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ArtImage('ic_coins2', size: 52),
+          SizedBox(width: 2),
+          Text(
+            '×2',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: FarmColors.coinText,
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
       _ => const SizedBox.shrink(),
     };
   }

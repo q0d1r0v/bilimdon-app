@@ -185,5 +185,11 @@
   "unlockClose": "Закрыть",
   "restorePurchases": "Восстановить покупки",
   "restoreDone": "Покупка восстановлена!",
-  "restoreNothing": "Покупок для восстановления не найдено"
+  "restoreNothing": "Покупок для восстановления не найдено",
+  "stickerAlbumTitle": "Альбом наклеек",
+  "stickerAlbumProgress": "{n} из {total} наклеек",
+  "stickerNew": "Новая наклейка!",
+  "stickerAdded": "Добавлена в альбом",
+  "stickerLockedHint": "Пройди уровень — получи наклейку!",
+  "stickerOpenAlbum": "Открыть альбом"
 }

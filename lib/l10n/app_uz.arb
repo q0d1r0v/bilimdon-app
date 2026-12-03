@@ -278,5 +278,14 @@
   "unlockClose": "Yopish",
   "restorePurchases": "Xaridlarni tiklash",
   "restoreDone": "Xarid tiklandi!",
-  "restoreNothing": "Tiklanadigan xarid topilmadi"
+  "restoreNothing": "Tiklanadigan xarid topilmadi",
+  "stickerAlbumTitle": "Stiker albomi",
+  "stickerAlbumProgress": "{n} / {total} ta stiker",
+  "@stickerAlbumProgress": {
+    "placeholders": { "n": {"type": "int"}, "total": {"type": "int"} }
+  },
+  "stickerNew": "Yangi stiker!",
+  "stickerAdded": "Albomga qo’shildi",
+  "stickerLockedHint": "Bosqichni tugat — stikerni ol!",
+  "stickerOpenAlbum": "Albomni ochish"
 }

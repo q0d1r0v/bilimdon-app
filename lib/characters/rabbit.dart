@@ -48,12 +48,12 @@ class RabbitWidget extends StatelessWidget {
   }
 
   Widget _eye(double left) => cssBox(
-        left: left,
-        top: 8,
-        width: 5,
-        height: 7,
-        child: AnimalEye(width: 5, height: 7, expression: expression),
-      );
+    left: left,
+    top: 8,
+    width: 5,
+    height: 7,
+    child: AnimalEye(width: 5, height: 7, expression: expression),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +89,14 @@ class RabbitWidget extends StatelessWidget {
                 height: 28,
                 color: FarmColors.rabbitBody,
                 border: 2.5,
-                radius: cssPercentRadius(34, 28, tl: .6, tr: .6, br: .5, bl: .5),
+                radius: cssPercentRadius(
+                  34,
+                  28,
+                  tl: .6,
+                  tr: .6,
+                  br: .5,
+                  bl: .5,
+                ),
               ),
               // Bosh — tana ustida yumaloq.
               cssBox(
@@ -99,7 +106,14 @@ class RabbitWidget extends StatelessWidget {
                 height: 26,
                 color: FarmColors.rabbitBody,
                 border: 2.5,
-                radius: cssPercentRadius(30, 26, tl: .5, tr: .5, br: .5, bl: .5),
+                radius: cssPercentRadius(
+                  30,
+                  26,
+                  tl: .5,
+                  tr: .5,
+                  br: .5,
+                  bl: .5,
+                ),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [

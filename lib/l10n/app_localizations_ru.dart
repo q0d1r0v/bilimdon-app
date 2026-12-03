@@ -582,4 +582,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get restoreNothing => 'Покупок для восстановления не найдено';
+
+  @override
+  String get stickerAlbumTitle => 'Альбом наклеек';
+
+  @override
+  String stickerAlbumProgress(int n, int total) {
+    return '$n из $total наклеек';
+  }
+
+  @override
+  String get stickerNew => 'Новая наклейка!';
+
+  @override
+  String get stickerAdded => 'Добавлена в альбом';
+
+  @override
+  String get stickerLockedHint => 'Пройди уровень — получи наклейку!';
+
+  @override
+  String get stickerOpenAlbum => 'Открыть альбом';
 }

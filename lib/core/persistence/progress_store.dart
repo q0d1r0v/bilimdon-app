@@ -104,8 +104,10 @@ class ProgressStore extends ChangeNotifier {
   Map<String, SkillStat> get skills => Map.unmodifiable(_skills);
 
   /// Umumiy hisoblagichlar.
-  ({int questionsAnswered, int levelsCompleted}) get totals =>
-      (questionsAnswered: _questionsAnswered, levelsCompleted: _levelsCompleted);
+  ({int questionsAnswered, int levelsCompleted}) get totals => (
+    questionsAnswered: _questionsAnswered,
+    levelsCompleted: _levelsCompleted,
+  );
 
   bool get soundOn => _soundOn;
   bool get musicOn => _musicOn;
@@ -127,8 +129,7 @@ class ProgressStore extends ChangeNotifier {
   int starsFor(String levelId) => _levels[levelId]?.stars ?? 0;
 
   /// Barcha darajalar yulduzlari yig'indisi.
-  int get totalStars =>
-      _levels.values.fold(0, (sum, stat) => sum + stat.stars);
+  int get totalStars => _levels.values.fold(0, (sum, stat) => sum + stat.stars);
 
   /// Profildagi «N-daraja» ko'rsatkichi.
   int get displayLevel => 1 + totalStars ~/ 6;
@@ -313,8 +314,9 @@ class ProgressStore extends ChangeNotifier {
     final today = DateTime(now.year, now.month, now.day);
     final todayKey = _formatDate(today);
     if (_lastActiveDate == todayKey) return;
-    final last =
-        _lastActiveDate == null ? null : DateTime.tryParse(_lastActiveDate!);
+    final last = _lastActiveDate == null
+        ? null
+        : DateTime.tryParse(_lastActiveDate!);
     if (last == null) {
       _streakCurrent = 1;
     } else {
@@ -342,43 +344,43 @@ class ProgressStore extends ChangeNotifier {
   }
 
   Map<String, Object?> _toJson() => {
-        'schemaVersion': _schemaVersion,
-        'playerName': _playerName,
-        'avatar': _avatar,
-        'age': _age,
-        'onboarded': _onboarded,
-        'coins': _coins,
-        'streakCurrent': _streakCurrent,
-        'streakBest': _streakBest,
-        'lastActiveDate': _lastActiveDate,
-        'levels': {
-          for (final e in _levels.entries)
-            e.key: {'stars': e.value.stars, 'attempts': e.value.attempts},
+    'schemaVersion': _schemaVersion,
+    'playerName': _playerName,
+    'avatar': _avatar,
+    'age': _age,
+    'onboarded': _onboarded,
+    'coins': _coins,
+    'streakCurrent': _streakCurrent,
+    'streakBest': _streakBest,
+    'lastActiveDate': _lastActiveDate,
+    'levels': {
+      for (final e in _levels.entries)
+        e.key: {'stars': e.value.stars, 'attempts': e.value.attempts},
+    },
+    'skills': {
+      for (final e in _skills.entries)
+        e.key: {
+          'answered': e.value.answered,
+          'correctFirstTry': e.value.correctFirstTry,
         },
-        'skills': {
-          for (final e in _skills.entries)
-            e.key: {
-              'answered': e.value.answered,
-              'correctFirstTry': e.value.correctFirstTry,
-            },
-        },
-        'totals': {
-          'questionsAnswered': _questionsAnswered,
-          'levelsCompleted': _levelsCompleted,
-        },
-        'settings': {
-          'soundOn': _soundOn,
-          'musicOn': _musicOn,
-          'timerAllowed': _timerAllowed,
-          'localeOverride': _localeOverride,
-        },
-        'shop': {
-          'owned': _owned.toList(),
-          'equipped': Map<String, String>.from(_equipped),
-        },
-        'powerups': Map<String, int>.from(_powerups),
-        'purchases': {'fullUnlock': _fullUnlocked},
-      };
+    },
+    'totals': {
+      'questionsAnswered': _questionsAnswered,
+      'levelsCompleted': _levelsCompleted,
+    },
+    'settings': {
+      'soundOn': _soundOn,
+      'musicOn': _musicOn,
+      'timerAllowed': _timerAllowed,
+      'localeOverride': _localeOverride,
+    },
+    'shop': {
+      'owned': _owned.toList(),
+      'equipped': Map<String, String>.from(_equipped),
+    },
+    'powerups': Map<String, int>.from(_powerups),
+    'purchases': {'fullUnlock': _fullUnlocked},
+  };
 
   /// Diskdan o'qish — har maydon himoyalangan, buzilgan qiymatlar
   /// defaultligicha qoladi.
@@ -453,9 +455,7 @@ class ProgressStore extends ChangeNotifier {
       final equipped = shop['equipped'];
       if (equipped is Map) {
         equipped.forEach((slot, itemId) {
-          if (slot is String &&
-              itemId is String &&
-              shopSlots.contains(slot)) {
+          if (slot is String && itemId is String && shopSlots.contains(slot)) {
             _equipped[slot] = itemId;
           }
         });
@@ -477,11 +477,13 @@ class ProgressStore extends ChangeNotifier {
     }
   }
 
-  static int _asInt(Object? v, int fallback) =>
-      switch (v) { int value => value, num value => value.toInt(), _ => fallback };
+  static int _asInt(Object? v, int fallback) => switch (v) {
+    int value => value,
+    num value => value.toInt(),
+    _ => fallback,
+  };
 
-  static bool _asBool(Object? v, bool fallback) =>
-      v is bool ? v : fallback;
+  static bool _asBool(Object? v, bool fallback) => v is bool ? v : fallback;
 
   static String _asString(Object? v, String fallback) =>
       v is String ? v : fallback;

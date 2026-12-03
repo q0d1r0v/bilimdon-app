@@ -55,7 +55,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!_canFinish) return;
     FocusScope.of(context).unfocus();
     AudioService.instance.play(Sfx.win);
-    await store.setPlayerName(_nameCtrl.text.trim());  // bo'sh bo'lsa UI default nom ko'rsatadi
+    await store.setPlayerName(
+      _nameCtrl.text.trim(),
+    ); // bo'sh bo'lsa UI default nom ko'rsatadi
     await store.setAvatar(_avatar);
     await store.setAge(_age);
     await store.setOnboarded(true); // -> app.dart RootShell'ga o'tadi
@@ -71,12 +73,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       },
       child: Scaffold(
         body: Container(
-          decoration: farmSkyGradient(),
+          // Gemini illyustratsiyasi: tepada bo'sh osmon (karta uchun), pastda
+          // ferma do'stlari qo'l silkitadi. Gradient — rasm yuklanguncha fon.
+          decoration: farmSkyGradient().copyWith(
+            image: const DecorationImage(
+              image: AssetImage('assets/images/onboarding/welcome_bg.webp'),
+              fit: BoxFit.cover,
+              alignment: Alignment.bottomCenter,
+            ),
+          ),
           child: SafeArea(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => FocusScope.of(context).unfocus(),
-              child: Center(
+              child: Align(
+                // Karta biroz yuqorida — pastdagi hayvonlar ko'rinib tursin.
+                alignment: const Alignment(0, -0.4),
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
                   child: _step == 0 ? _languageStep(l10n) : _profileStep(l10n),
@@ -95,7 +107,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         const Text('🌍', style: TextStyle(fontSize: 44)),
         const SizedBox(height: 10),
-        Text(l10n.onbLangTitle, textAlign: TextAlign.center, style: _titleStyle),
+        Text(
+          l10n.onbLangTitle,
+          textAlign: TextAlign.center,
+          style: _titleStyle,
+        ),
         const SizedBox(height: 18),
         // Til nomlari HAR DOIM o'z tilida (to'g'ri i18n amaliyoti).
         _bigButton('O’zbekcha', () => _pickLanguage('uz')),
@@ -111,7 +127,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _profileStep(AppLocalizations l10n) {
     return _Card(
       children: [
-        Text(l10n.onbAboutTitle, textAlign: TextAlign.center, style: _titleStyle),
+        Text(
+          l10n.onbAboutTitle,
+          textAlign: TextAlign.center,
+          style: _titleStyle,
+        ),
         const SizedBox(height: 16),
         // Avatar tanlash — tanlangan sigir default belgilangan.
         _label(l10n.onbAvatarLabel),
@@ -139,11 +159,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             counterText: '',
             filled: true,
             fillColor: FarmColors.cream,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: FarmColors.cardBorder, width: 2),
+              borderSide: const BorderSide(
+                color: FarmColors.cardBorder,
+                width: 2,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -166,11 +191,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ],
         ),
         const SizedBox(height: 20),
-        _bigButton(
-          l10n.onbStart,
-          _canFinish ? _finish : null,
-          green: true,
-        ),
+        _bigButton(l10n.onbStart, _canFinish ? _finish : null, green: true),
       ],
     );
   }
@@ -235,7 +256,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _bigButton(String label, VoidCallback? onPressed, {bool green = false}) {
+  Widget _bigButton(
+    String label,
+    VoidCallback? onPressed, {
+    bool green = false,
+  }) {
     final enabled = onPressed != null;
     return SizedBox(
       width: double.infinity,
@@ -265,16 +290,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _label(String text) => Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: FarmColors.inkOlive,
-          ),
-        ),
-      );
+    alignment: Alignment.centerLeft,
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: FarmColors.inkOlive,
+      ),
+    ),
+  );
 
   static const _titleStyle = TextStyle(
     fontSize: 22,

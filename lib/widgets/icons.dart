@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/theme/tokens.dart';
+import 'art_image.dart';
 
 /// Fredoka'da ★/♥/♡/alanga glifi YO'Q — barchasi widget sifatida chiziladi.
 
@@ -13,7 +14,11 @@ class CoinIcon extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ArtImage.enabled
+      ? ArtImage('ic_coin', size: size, fallback: _painted)
+      : _painted(context);
+
+  Widget _painted(BuildContext context) {
     return Container(
       width: size,
       height: size,
@@ -88,11 +93,18 @@ class HeartIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _HeartPainter(color: color, filled: filled),
-    );
+    // Standart qizil yurak — rasm (bo'sh yurak: kulrang-xira rasm).
+    if (ArtImage.enabled && color == FarmColors.red) {
+      final art = ArtImage('ic_heart', size: size, fallback: _painted);
+      return filled ? art : artFaded(art);
+    }
+    return _painted(context);
   }
+
+  Widget _painted(BuildContext context) => CustomPaint(
+    size: Size(size, size),
+    painter: _HeartPainter(color: color, filled: filled),
+  );
 }
 
 class _HeartPainter extends CustomPainter {
@@ -143,11 +155,17 @@ class StarIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _StarPainter(color: color, filled: filled),
-    );
+    if (ArtImage.enabled && color == FarmColors.starGold) {
+      final art = ArtImage('ic_star', size: size, fallback: _painted);
+      return filled ? art : artFaded(art);
+    }
+    return _painted(context);
   }
+
+  Widget _painted(BuildContext context) => CustomPaint(
+    size: Size(size, size),
+    painter: _StarPainter(color: color, filled: filled),
+  );
 }
 
 class _StarPainter extends CustomPainter {
@@ -174,7 +192,8 @@ class _StarPainter extends CustomPainter {
       path.lineTo(pi_.dx, pi_.dy);
     }
     path.close();
-    final paint = Paint()..color = filled ? color : color.withValues(alpha: .35);
+    final paint = Paint()
+      ..color = filled ? color : color.withValues(alpha: .35);
     canvas.drawPath(path, paint);
   }
 

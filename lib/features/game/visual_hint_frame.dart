@@ -45,7 +45,8 @@ class TenFrameHint extends StatelessWidget {
   static double cellSize(double maxWidth, int frames) {
     if (frames <= 0) return _minCell;
     final innerGaps = _cellGap * (_perRow - 1);
-    final free = (maxWidth - 2) -
+    final free =
+        (maxWidth - 2) -
         _frameGap * (frames - 1) -
         frames * (_chrome + innerGaps);
     return (free / (frames * _perRow)).clamp(_minCell, _maxCell);
@@ -104,43 +105,39 @@ class TenFrameHint extends StatelessWidget {
     int sum,
     int faded,
     int? target,
-  ) =>
-      Container(
-        padding: const EdgeInsets.all(_framePad),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(
-            color: FarmColors.lockedDark,
-            width: _frameBorder,
-          ),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var r = 0; r < _rows; r++) ...[
-              if (r > 0) const SizedBox(height: _cellGap),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var c = 0; c < _perRow; c++) ...[
-                    if (c > 0) const SizedBox(width: _cellGap),
-                    _cellAt(
-                      item,
-                      frameIndex * _perFrame + r * _perRow + c,
-                      cell,
-                      first,
-                      sum,
-                      faded,
-                      target,
-                    ),
-                  ],
-                ],
-              ),
+  ) => Container(
+    padding: const EdgeInsets.all(_framePad),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(color: FarmColors.lockedDark, width: _frameBorder),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var r = 0; r < _rows; r++) ...[
+          if (r > 0) const SizedBox(height: _cellGap),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var c = 0; c < _perRow; c++) ...[
+                if (c > 0) const SizedBox(width: _cellGap),
+                _cellAt(
+                  item,
+                  frameIndex * _perFrame + r * _perRow + c,
+                  cell,
+                  first,
+                  sum,
+                  faded,
+                  target,
+                ),
+              ],
             ],
-          ],
-        ),
-      );
+          ),
+        ],
+      ],
+    ),
+  );
 
   /// [index] — global to‘ldirish tartibi (ramka → qator → katak).
   Widget _cellAt(
@@ -161,11 +158,7 @@ class TenFrameHint extends StatelessWidget {
       );
       // Pop tartibi to'ldirish tartibi bilan bir xil; xira kataklar
       // pulsatsiya qilmaydi (ular «olib tashlangan»).
-      return item(
-        index,
-        pulseOrder: isFaded ? null : index,
-        child: dot,
-      );
+      return item(index, pulseOrder: isFaded ? null : index, child: dot);
     }
     if (target != null && index < target) {
       // «Yana qancha kerak» — sariq halqa, ichi bo'sh.

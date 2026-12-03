@@ -11,9 +11,8 @@ import '../../core/theme/tokens.dart';
 import '../../effects/animal_life.dart';
 import '../../effects/effects_layer.dart';
 import '../../l10n/app_localizations.dart';
-import '../../scene/fence.dart';
-import '../../scene/flowers.dart';
 import '../../scene/sky.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/icons.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/progress_bar.dart';
@@ -72,6 +71,19 @@ class _GameScreenState extends State<GameScreen>
   int _wrongVariant = 1;
   int _hintVariant = 1;
 
+  /// Ketma-ket birinchi urinishda to'g'ri javoblar. Har 3-chisida «streak»
+  /// tovushi + kattaroq konfetti (bolani rag'batlantirish uchun).
+  int _streak = 0;
+
+  /// Oxirgi ko'rsatilgan savol indeksi — yangi savol chiqqanda «pop».
+  int _lastQuestionIndex = 0;
+
+  /// O'yin BOSHIDA shu daraja stikeri allaqachon olinganmi — bo'lmasa,
+  /// yakunda «Yangi stiker!» ko'rsatiladi. initState'da o'qiladi: `late`
+  /// initsializator yakunda (natija saqlangandan KEYIN) hisoblanib, doim
+  /// `true` qaytarardi.
+  late bool _hadSticker;
+
   /// Har oshirilganda hint-qatordagi «birga sanaymiz» pulsi ishlaydi.
   int _hintPulseTick = 0;
 
@@ -86,6 +98,7 @@ class _GameScreenState extends State<GameScreen>
     _activeGameScreens++;
     _effects = EffectsGame();
     _baseCoins = widget.store.coins;
+    _hadSticker = widget.store.starsFor(widget.level.id) > 0;
     // Power-uplarni daraja boshida bir marta sarflaymiz (bo'lsa).
     _shield = widget.store.consumePowerup('powerHeart') ? 1 : 0;
     _coinMult = widget.store.consumePowerup('powerCoinX2') ? 2 : 1;
@@ -105,6 +118,7 @@ class _GameScreenState extends State<GameScreen>
       _timerCtrl.forward(from: 0);
     }
     AudioService.instance.startMusic(Bgm.game, fadeIn: true);
+    AudioService.instance.play(Sfx.levelStart);
   }
 
   @override
@@ -128,13 +142,13 @@ class _GameScreenState extends State<GameScreen>
   }
 
   QuizController _createController() => QuizController(
-        baseQuestions: widget.level.questions,
-        timerEnabled: widget.level.timerEnabled && widget.store.timerAllowed,
-        timerSeconds: widget.level.timerSeconds,
-        shuffleAnswers: widget.level.shuffleAnswers,
-        shieldCharges: _shield,
-        coinMultiplier: _coinMult,
-      );
+    baseQuestions: widget.level.questions,
+    timerEnabled: widget.level.timerEnabled && widget.store.timerAllowed,
+    timerSeconds: widget.level.timerSeconds,
+    shuffleAnswers: widget.level.shuffleAnswers,
+    shieldCharges: _shield,
+    coinMultiplier: _coinMult,
+  );
 
   // ── Holat oqimi ────────────────────────────────────────────────────────
 
@@ -147,8 +161,10 @@ class _GameScreenState extends State<GameScreen>
       switch (phase) {
         case QuizPhase.feedbackCorrect:
           _correctVariant = _pickVariant(3, _correctVariant);
-          AudioService.instance.play(Sfx.correct);
-          _fireCorrectEffects();
+          _streak = _controller.attempt == 0 ? _streak + 1 : 0;
+          final isStreak = _streak >= 3 && _streak % 3 == 0;
+          AudioService.instance.play(isStreak ? Sfx.streak : Sfx.correct);
+          _fireCorrectEffects(big: isStreak);
           _dwellTimer = Timer(
             FarmAnim.feedbackDwellCorrect,
             _controller.completeFeedback,
@@ -165,6 +181,7 @@ class _GameScreenState extends State<GameScreen>
           } else {
             _wrongVariant = _pickVariant(2, _wrongVariant);
           }
+          _streak = 0;
           AudioService.instance.play(Sfx.wrong);
           _dwellTimer = Timer(
             FarmAnim.feedbackDwellWrong,
@@ -185,7 +202,10 @@ class _GameScreenState extends State<GameScreen>
           // 3 yurak tugadi — commit YO'Q (jarimasiz). Muloyim fail oynasi.
           AudioService.instance.play(Sfx.wrong);
         case QuizPhase.question:
-          break;
+          if (_controller.index != _lastQuestionIndex) {
+            _lastQuestionIndex = _controller.index;
+            AudioService.instance.play(Sfx.pop);
+          }
       }
     }
     // Taymer bar: yangi savol/urinishda qayta ishga tushadi, feedback
@@ -272,6 +292,9 @@ class _GameScreenState extends State<GameScreen>
       _lastTimerKey = null;
       _timerBarHidden = false;
       _hintPulseTick = 0;
+      _streak = 0;
+      _lastQuestionIndex = 0;
+      _hadSticker = widget.store.starsFor(widget.level.id) > 0;
       if (_controller.timerEnabled) {
         _lastTimerKey = _controller.timerKey;
         _timerCtrl.forward(from: 0);
@@ -290,12 +313,19 @@ class _GameScreenState extends State<GameScreen>
     return box.localToGlobal(box.size.center(Offset.zero), ancestor: root);
   }
 
-  void _fireCorrectEffects() {
+  void _fireCorrectEffects({bool big = false}) {
     final center = _centerOf(_answerKeys[_controller.current.correctIndex]);
     if (center == null) return;
     _effects
       ..confettiBurst(center)
       ..starSparkle(center);
+    if (big) {
+      // Streak: ikki yon tomondan qo'shimcha konfetti + qarsak-portlash.
+      _effects
+        ..confettiBurst(center.translate(-70, -20))
+        ..confettiBurst(center.translate(70, -20));
+      AudioService.instance.play(Sfx.confetti);
+    }
     final coins = _centerOf(_coinsPillKey);
     if (coins != null) {
       _effects.coinFly(
@@ -319,35 +349,32 @@ class _GameScreenState extends State<GameScreen>
 
   // ── UI ─────────────────────────────────────────────────────────────────
 
-  static AnimalAccessory _accessoryFromItem(String? itemId) =>
-      switch (itemId) {
-        'cowHat' => AnimalAccessory.cowHat,
-        'chickBow' => AnimalAccessory.chickBow,
-        'pigGlasses' => AnimalAccessory.pigGlasses,
-        'sheepScarf' => AnimalAccessory.sheepScarf,
-        _ => AnimalAccessory.none,
-      };
+  static AnimalAccessory _accessoryFromItem(String? itemId) => switch (itemId) {
+    'cowHat' => AnimalAccessory.cowHat,
+    'chickBow' => AnimalAccessory.chickBow,
+    'pigGlasses' => AnimalAccessory.pigGlasses,
+    'sheepScarf' => AnimalAccessory.sheepScarf,
+    _ => AnimalAccessory.none,
+  };
 
   AnimalExpression get _cowExpression => switch (_controller.phase) {
-        QuizPhase.feedbackCorrect => AnimalExpression.happy,
-        QuizPhase.feedbackWrong ||
-        QuizPhase.feedbackReveal =>
-          AnimalExpression.sad,
-        _ => AnimalExpression.idle,
-      };
+    QuizPhase.feedbackCorrect => AnimalExpression.happy,
+    QuizPhase.feedbackWrong || QuizPhase.feedbackReveal => AnimalExpression.sad,
+    _ => AnimalExpression.idle,
+  };
 
   String _bubbleText(AppLocalizations l10n) => switch (_controller.bubbleKind) {
-        BubbleKind.neutral => l10n.bubbleNeutral,
-        BubbleKind.correct => switch (_correctVariant) {
-            2 => l10n.bubbleCorrect2,
-            3 => l10n.bubbleCorrect3,
-            _ => l10n.bubbleCorrect1(FarmRules.coinsPerCorrect),
-          },
-        BubbleKind.wrong =>
-          _wrongVariant == 2 ? l10n.bubbleWrong2 : l10n.bubbleWrong1,
-        BubbleKind.hint => _hintText(l10n),
-        BubbleKind.reveal => l10n.bubbleReveal,
-      };
+    BubbleKind.neutral => l10n.bubbleNeutral,
+    BubbleKind.correct => switch (_correctVariant) {
+      2 => l10n.bubbleCorrect2,
+      3 => l10n.bubbleCorrect3,
+      _ => l10n.bubbleCorrect1(FarmRules.coinsPerCorrect),
+    },
+    BubbleKind.wrong =>
+      _wrongVariant == 2 ? l10n.bubbleWrong2 : l10n.bubbleWrong1,
+    BubbleKind.hint => _hintText(l10n),
+    BubbleKind.reveal => l10n.bubbleReveal,
+  };
 
   /// Ishora matni savolda VIZUAL bor-yo'qligiga qarab tanlanadi.
   ///
@@ -372,10 +399,10 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Color get _bubbleBackground => switch (_controller.bubbleKind) {
-        BubbleKind.correct => FarmColors.correctBg,
-        BubbleKind.wrong || BubbleKind.hint => FarmColors.wrongBg,
-        _ => Colors.white,
-      };
+    BubbleKind.correct => FarmColors.correctBg,
+    BubbleKind.wrong || BubbleKind.hint => FarmColors.wrongBg,
+    _ => Colors.white,
+  };
 
   Widget _topBar() {
     return Padding(
@@ -461,6 +488,7 @@ class _GameScreenState extends State<GameScreen>
         children: [
           if (hints > 0)
             _powerupButton(
+              art: 'ic_hint',
               icon: Icons.lightbulb,
               color: FarmColors.yellow,
               label: l10n.itemPowerHint,
@@ -474,6 +502,7 @@ class _GameScreenState extends State<GameScreen>
             ),
           if (skips > 0)
             _powerupButton(
+              art: 'ic_skip',
               icon: Icons.fast_forward_rounded,
               color: FarmColors.blue,
               label: l10n.itemPowerSkip,
@@ -491,6 +520,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _powerupButton({
+    required String art,
     required IconData icon,
     required Color color,
     required String label,
@@ -501,16 +531,27 @@ class _GameScreenState extends State<GameScreen>
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xFFFFFBF0),
           borderRadius: BorderRadius.circular(FarmRadius.pill),
-          border: Border.all(color: FarmColors.cardBorder, width: 2),
+          border: Border.all(color: const Color(0xFFE5BE7A), width: 2.5),
+          boxShadow: const [
+            BoxShadow(
+              color: Color.fromRGBO(110, 70, 20, .18),
+              offset: Offset(0, 3),
+              blurRadius: 6,
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: color),
+            ArtImage(
+              art,
+              size: 24,
+              fallback: (_) => Icon(icon, size: 18, color: color),
+            ),
             const SizedBox(width: 6),
             Text(
               '$label ($count)',
@@ -532,8 +573,26 @@ class _GameScreenState extends State<GameScreen>
     return Container(
       height: 132 + bottomInset,
       decoration: const BoxDecoration(
-        color: FarmColors.grass,
+        // Rasmli o'tloq ustida yumshoq maysa paneli (yuqorisi yorqinroq).
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF9EDC6C), FarmColors.grass],
+        ),
+        // Rasmli o't (xarita o'tloqidan) — gradient zaxira bo'lib qoladi.
+        image: DecorationImage(
+          image: AssetImage('assets/images/ui/grass_panel.webp'),
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+        ),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x2E2F5A12),
+            offset: Offset(0, -3),
+            blurRadius: 10,
+          ),
+        ],
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -544,19 +603,11 @@ class _GameScreenState extends State<GameScreen>
           final coinPillWidth = 40 + 8.5 * shownCoins.toString().length;
           final bubbleMaxWidth = math.min(
             180.0,
-            math.max(
-              60.0,
-              constraints.maxWidth - 126 - 14 - coinPillWidth - 6,
-            ),
+            math.max(60.0, constraints.maxWidth - 126 - 14 - coinPillWidth - 6),
           );
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              const Positioned(
-                left: 150,
-                top: 18,
-                child: FlowerCluster.gamePanelCluster,
-              ),
               Positioned(
                 left: 16,
                 bottom: 12 + bottomInset,
@@ -566,8 +617,9 @@ class _GameScreenState extends State<GameScreen>
                   kind: FarmAnimal.cow,
                   size: 100,
                   expression: _cowExpression,
-                  accessory:
-                      _accessoryFromItem(widget.store.equippedFor('cow')),
+                  accessory: _accessoryFromItem(
+                    widget.store.equippedFor('cow'),
+                  ),
                   jumpTrigger: _controller.sessionCoins,
                 ),
               ),
@@ -580,8 +632,10 @@ class _GameScreenState extends State<GameScreen>
                   fontSize: 13,
                   maxWidth: bubbleMaxWidth,
                   tail: BubbleTail.leftBottom,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 8,
+                  ),
                 ),
               ),
               Positioned(
@@ -647,11 +701,16 @@ class _GameScreenState extends State<GameScreen>
           Positioned.fill(
             child: Container(decoration: farmGameSkyGradient(size.height)),
           ),
-          Positioned(
-            left: 12,
-            right: 12,
-            top: padding.top + 124,
-            child: const FenceStrip(game: true),
+          // Rasmli ferma manzarasi (Gemini): osmon, uzoqdagi ombor va
+          // tepaliklar, yumshoq o'tloq — kartalar ustida o'qilishi oson.
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ui/game_bg.webp',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
           ),
           SafeArea(
             bottom: false,
@@ -700,6 +759,7 @@ class _GameScreenState extends State<GameScreen>
               stars: _controller.earnedStars,
               totalReward: _controller.totalReward,
               levelNumber: widget.level.index,
+              newStickerId: _hadSticker ? null : widget.level.id,
               onPlayAgain: _restart,
               onContinue: () => Navigator.of(context).maybePop(),
               onStarSparkle: _sparkleAtGlobal,

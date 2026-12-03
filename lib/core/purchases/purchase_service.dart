@@ -60,7 +60,7 @@ class UnavailablePurchaseService extends PurchaseService {
 /// kesh, har ishga tushishda [init] uni do'kondan jim tiklaydi.
 class StorePurchaseService extends PurchaseService {
   StorePurchaseService(this._store, {InAppPurchase? iap})
-      : _iap = iap ?? InAppPurchase.instance;
+    : _iap = iap ?? InAppPurchase.instance;
 
   final ProgressStore _store;
   final InAppPurchase _iap;
@@ -93,8 +93,9 @@ class StorePurchaseService extends PurchaseService {
         notifyListeners();
         return;
       }
-      final res =
-          await _iap.queryProductDetails({PurchaseService.fullUnlockId});
+      final res = await _iap.queryProductDetails({
+        PurchaseService.fullUnlockId,
+      });
       for (final p in res.productDetails) {
         if (p.id == PurchaseService.fullUnlockId) _product = p;
       }

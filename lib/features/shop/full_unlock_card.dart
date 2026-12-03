@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/art_image.dart';
+
 import '../../core/persistence/progress_store.dart';
 import '../../core/purchases/purchase_service.dart';
 import '../../core/theme/tokens.dart';
@@ -40,7 +42,7 @@ class FullUnlockCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const BarnIcon(),
+              ArtImage('ic_chest', size: 58, fallback: (_) => const BarnIcon()),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -82,8 +84,10 @@ class FullUnlockCard extends StatelessWidget {
                   darkColor: FarmColors.yellowDark,
                   borderRadius: 14,
                   ledge: 3,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   onPressed: () => showFullUnlockSheet(
                     context,
                     store: store,

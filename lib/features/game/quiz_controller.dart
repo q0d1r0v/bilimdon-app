@@ -48,10 +48,10 @@ class QuizController extends ChangeNotifier {
     int shieldCharges = 0,
     this.coinMultiplier = 1,
     Random? rng,
-  })  : assert(baseQuestions.isNotEmpty, 'baseQuestions bo’sh bo’lmasin'),
-        _rng = rng ?? Random(),
-        _shieldCharges = shieldCharges,
-        _baseCount = baseQuestions.length {
+  }) : assert(baseQuestions.isNotEmpty, 'baseQuestions bo’sh bo’lmasin'),
+       _rng = rng ?? Random(),
+       _shieldCharges = shieldCharges,
+       _baseCount = baseQuestions.length {
     _questions = [
       for (final q in baseQuestions) shuffleAnswers ? _shuffleAnswers(q) : q,
     ];
@@ -312,16 +312,15 @@ class QuizController extends ChangeNotifier {
 
   /// Javoblar tartibini aralashtirib, correctIndex ni qayta hisoblaydi.
   Question _shuffleAnswers(Question q) {
-    final order = List<int>.generate(q.answers.length, (i) => i)
-      ..shuffle(_rng);
+    final order = List<int>.generate(q.answers.length, (i) => i)..shuffle(_rng);
     return Question(
       id: q.id,
       type: q.type,
       data: q.data,
       visual: q.visual,
-      answers: List<AnswerCell>.unmodifiable(
-        [for (final i in order) q.answers[i]],
-      ),
+      answers: List<AnswerCell>.unmodifiable([
+        for (final i in order) q.answers[i],
+      ]),
       correctIndex: order.indexOf(q.correctIndex),
     );
   }

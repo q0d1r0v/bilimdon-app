@@ -218,8 +218,15 @@ void main() {
     expect(find.text('1-daraja tugadi'), findsOneWidget);
     expect(find.text('Qaytadan o’ynash'), findsOneWidget);
     expect(find.text('Davom etish'), findsOneWidget);
+    // Daraja birinchi marta tugadi — natija saqlangan bo'lsa ham
+    // «Yangi stiker!» ko'rinadi (bayroq o'yin boshida o'qiladi).
+    expect(
+      tester.widget<FinishOverlay>(find.byType(FinishOverlay)).newStickerId,
+      '1-1',
+    );
+    expect(find.text('Yangi stiker!'), findsOneWidget);
 
-    // Yulduz taymeri tugashi uchun (2 yulduz + bekor qilish tiki).
+    // Yulduz va stiker taymerlari tugashi uchun.
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pump(const Duration(milliseconds: 800));
 

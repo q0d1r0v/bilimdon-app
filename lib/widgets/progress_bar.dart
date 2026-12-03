@@ -12,11 +12,13 @@ class GameProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 16,
+      height: 18,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFFFF6E2),
         borderRadius: BorderRadius.circular(999),
         boxShadow: const [
+          // Oq jant — chegara emas, soya (to'ldirish kengligi o'zgarmasin).
+          BoxShadow(color: Colors.white, spreadRadius: 2.5),
           BoxShadow(
             color: Color.fromRGBO(30, 60, 20, .15),
             offset: Offset(0, 2),
@@ -38,6 +40,16 @@ class GameProgressBar extends StatelessWidget {
                 colors: [FarmColors.green, FarmColors.greenLight],
               ),
               borderRadius: BorderRadius.circular(999),
+            ),
+            // Yaltiroq chiziq (shisha effekti).
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
+                stops: [0, .55],
+              ),
             ),
           ),
         ),

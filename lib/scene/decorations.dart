@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/tokens.dart';
 import '../core/utils/css_shapes.dart';
+import '../widgets/art_image.dart';
 
 /// Do‘kon uchun sotib olinadigan dekor elementlari — sahna bilan bir xil
 /// san’at tili (Container + border + cloneShadow, faqat FarmColors palitrasi).
@@ -14,7 +15,11 @@ class AppleTree extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ArtImage('ic_tree', size: size, fallback: _painted);
+
+  /// Zaxira: kodda chizilgan ko'rinish (rasm yuklanmasa).
+  Widget _painted(BuildContext context) {
     final s = size / 80;
     return SizedBox(
       width: size,
@@ -50,7 +55,11 @@ class AppleTree extends StatelessWidget {
               ),
             ),
           ),
-          for (final (dx, dy) in const [(26.0, 22.0), (46.0, 16.0), (37.0, 36.0)])
+          for (final (dx, dy) in const [
+            (26.0, 22.0),
+            (46.0, 16.0),
+            (37.0, 36.0),
+          ])
             Positioned(
               left: dx * s,
               top: dy * s,
@@ -77,7 +86,11 @@ class HayStack extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ArtImage('ic_hay', size: size, fallback: _painted);
+
+  /// Zaxira: kodda chizilgan ko'rinish (rasm yuklanmasa).
+  Widget _painted(BuildContext context) {
     final s = size / 64;
     final w = size;
     final h = 44 * s;
@@ -122,7 +135,11 @@ class Pond extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ArtImage('ic_pond', size: size, fallback: _painted);
+
+  /// Zaxira: kodda chizilgan ko'rinish (rasm yuklanmasa).
+  Widget _painted(BuildContext context) {
     final w = size;
     final h = size * 0.55;
     return Container(
@@ -162,7 +179,11 @@ class FlowerBed extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ArtImage('ic_flowers', size: size, fallback: _painted);
+
+  /// Zaxira: kodda chizilgan ko'rinish (rasm yuklanmasa).
+  Widget _painted(BuildContext context) {
     final s = size / 70;
     final w = size;
     final h = 25 * s;

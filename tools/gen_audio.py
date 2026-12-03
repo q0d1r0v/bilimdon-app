@@ -9,11 +9,17 @@ normalizatsiya.
 Cheklov: muhitda ffmpeg/sox/numpy YO'Q — faqat `wave`,`struct`,`math`,`array`.
 Litsenziya: hammasi o'zi-generatsiya → public-domain/CC0, attribution shart emas.
 
+⚠️ UI SFX endi ElevenLabs'dan (`prepare_elevenlabs_sfx.py`) — bu skript ularni
+USTIDAN YOZADI. Faqat musiqani qayta yaratish kerak bo'lsa ishlating va keyin
+`prepare_elevenlabs_sfx.py` ni qayta ishga tushiring.
+
 Ishlatish:
     python3 tools/gen_audio.py
 Chiqish:
     assets/audio/sfx/*.wav  (16 ta, mono 44100/16-bit)
-    assets/audio/music/music_map.wav, music_game.wav  (uzuksiz looplar)
+    (faqat `--music` bilan) assets/audio/music/music_map.wav, music_game.wav
+    ESLATMA: ilova endi Gemini musiqasini ishlatadi (music_*.mp3,
+    `tools/prepare_music.py`); sintez musiqa faqat zaxira/sinov uchun.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ import array
 import hashlib
 import math
 import os
+import sys
 import random
 import struct
 import wave
@@ -524,19 +531,21 @@ def main():
         write_wav(p, sig)
         print("  " + _report(p))
 
-    print("── MUSIC ──")
-    for name, sig in (("music_map", build_map_music()),
-                      ("music_game", build_game_music())):
-        p = os.path.join(MUSIC_DIR, f"{name}.wav")
-        write_wav(p, sig)
-        print("  " + _report(p))
-
-    # Ikki musiqa fayli haqiqatan farqli ekanini tasdiqlash.
-    m1 = os.path.join(MUSIC_DIR, "music_map.wav")
-    m2 = os.path.join(MUSIC_DIR, "music_game.wav")
-    with open(m1, "rb") as a, open(m2, "rb") as b:
-        d1, d2 = a.read(), b.read()
-    print(f"\nmap≠game: {hashlib.md5(d1).hexdigest() != hashlib.md5(d2).hexdigest()}")
+    if "--music" not in sys.argv:
+        print("── MUSIC ── o'tkazib yuborildi (ilova Gemini MP3 ishlatadi; "
+              "sintez uchun --music)")
+    else:
+        print("── MUSIC ──")
+        for name, sig in (("music_map", build_map_music()),
+                          ("music_game", build_game_music())):
+            p = os.path.join(MUSIC_DIR, f"{name}.wav")
+            write_wav(p, sig)
+            print("  " + _report(p))
+        m1 = os.path.join(MUSIC_DIR, "music_map.wav")
+        m2 = os.path.join(MUSIC_DIR, "music_game.wav")
+        with open(m1, "rb") as a, open(m2, "rb") as b:
+            d1, d2 = a.read(), b.read()
+        print(f"\nmap≠game: {hashlib.md5(d1).hexdigest() != hashlib.md5(d2).hexdigest()}")
     print(f"Yaratildi: 11 UI SFX + 2 music (hayvonlar alohida). SR={SR} mono/16-bit.")
 
 

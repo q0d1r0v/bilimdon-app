@@ -170,5 +170,11 @@
   "unlockClose": "Close",
   "restorePurchases": "Restore purchases",
   "restoreDone": "Purchase restored!",
-  "restoreNothing": "No purchases to restore"
+  "restoreNothing": "No purchases to restore",
+  "stickerAlbumTitle": "Sticker album",
+  "stickerAlbumProgress": "{n} of {total} stickers",
+  "stickerNew": "New sticker!",
+  "stickerAdded": "Added to your album",
+  "stickerLockedHint": "Finish the level to get it!",
+  "stickerOpenAlbum": "Open album"
 }

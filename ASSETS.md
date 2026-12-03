@@ -10,21 +10,35 @@
 Eslatma: Fredoka'da kirill va U+02BB glifi YO'Q (tekshirilgan) — ruscha Nunito
 bilan, o'zbekcha apostrof U+2019 bilan yoziladi.
 
-## Audio (18 fayl) — 2 manba
+## Audio (22 fayl) — 3 manba
 
-### Musiqa + UI ovozlari (13 fayl) — sintez, `tools/gen_audio.py`
-Sof Python stdlib (`wave`/`struct`/`math`/`array` — ffmpeg/sox/numpy shart EMAS)
-bilan **protsedura orqali sintez**. Manba YO'Q → **public-domain/CC0**.
-Regeneratsiya: `python3 tools/gen_audio.py`. **Yumshatilgan** (iyul-17 fikr-mulohaza:
-"juda bachkana" edi) — past oberton, kuchliroq LP, sekinroq tempo, yengil perkussiya.
+### UI + o'yin tovushlari (15 fayl) — ElevenLabs Sound Effects v3, `tools/prepare_elevenlabs_sfx.py`
+elevenlabs.io/app/sound-effects da yaratilgan (promptlar va tanlangan variant
+skriptdagi `PROMPTS` da). Quvur: 4 variant yuklash → GStreamer bilan 16-bit mono
+44100 WAV → bosh jimlik kesiladi, uzunlik cheklanadi + fade, balandlik moslanadi.
+
+⚠️ **LITSENZIYA:** hozirgi fayllar ElevenLabs **Free** tarifida yaratilgan —
+Free tarifda tijoriy foydalanish YO'Q. Do'konga chiqarishdan OLDIN paid (Starter+)
+tarifda shu promptlar bilan qayta yaratib, skriptni qayta ishga tushirish SHART.
+
+| Fayl | Qayerda |
+|---|---|
+| sfx/tap, card_slide, whoosh, thunk, tick | UI tovushlari |
+| sfx/correct, wrong | javob feedbacki |
+| sfx/coin, star, win, unlock | mukofot tovushlari |
+| sfx/streak | ketma-ket 3/6/9… to'g'ri javob (correct o'rniga) + qo'shimcha konfetti |
+| sfx/confetti | streak va daraja yakuni |
+| sfx/level_start | daraja boshlanishi |
+| sfx/pop | yangi savol chiqishi |
+
+### Musiqa (2 fayl) — sintez, `tools/gen_audio.py`
+Sof Python stdlib bilan **protsedura orqali sintez**, manba YO'Q → **CC0**.
+(ElevenLabs Music Free tarifda yuklab bo'lmaydi — paid tarifga o'tgach almashtiriladi.)
 
 | Fayl | Tavsif |
 |---|---|
-| sfx/tap, card_slide, whoosh, thunk | UI tovushlari (pluck / swish / sweep / thump) |
-| sfx/correct (major arpejio ↑), wrong (yumshoq tushuvchi boing — buzzer EMAS) | javob feedbacki |
-| sfx/coin (ikki-ton ding), star (sparkle), win (fanfara), unlock (shimmer), tick | mukofot tovushlari |
-| music/music_map | **TINCH** menyu treki — ~66 BPM, marimba + pad + bas (~14.5s uzuksiz loop) |
-| music/music_game | **QUVNOQ** o'yin treki — ~104 BPM, yumaloq pluck + yengil perkussiya + bas (~16s uzuksiz loop) |
+| music/music_map.mp3 | **TINCH** menyu treki — Gemini «Create music» (Instrumental): ukulele, glokenshpil, marimba, ~95 BPM, ~2:48, 128 kbps. Loop choki crossfade bilan (`tools/prepare_music.py`) |
+| music/music_game.mp3 | **QUVNOQ** o'yin treki — Gemini «Create music» (Instrumental): ukulele, pizzikato, ksilofon, bongo, ~112 BPM, ~2:56, 128 kbps |
 
 ### Hayvon ovozlari (5 fayl) — REAL yozuvlar, `tools/prepare_animal_sounds.py`
 Real CC0 yozuvlar, **BigSoundBank** (bigsoundbank.com/licenses.html — CC0,
@@ -43,5 +57,21 @@ chaqiruvni ajratish + yumshoq normalizatsiya + chekka fade. Regeneratsiya:
 
 ## Grafika
 
-Rasm-asset YO'Q — butun grafika kodda chizilgan (Container/BoxDecoration/
+UI (tugmalar, kartalar, xarita, sahna) kodda chizilgan (Container/BoxDecoration/
 CustomPainter), manba: tasdiqlangan Claude Design prototipi (DESIGN_SPEC.md).
+
+Rasmlar — Google Gemini ilovasi (gemini.google.com/app), 2026-12-03:
+
+| Papka | Soni | Tayyorlash |
+|---|---|---|
+| `assets/images/chapters/` | 6 bob muqovasi (960x540) | qo'lda kesilgan |
+| `assets/images/onboarding/` | 1 fon (1080x1920) | qo'lda kesilgan |
+| `assets/images/animals/` | 11 to'plam × 4 ifoda (idle/blink/happy/sad) | `tools/prepare_sprites.py` (2x2 varaq, magenta fon) |
+| `assets/images/stickers/` | 36 stiker (256x256) | `tools/prepare_stickers.py` (6 talik varaq, magenta fon) |
+| `assets/images/map/` | 6 bob o'tloq foni (780x1000) | `tools/prepare_map_ground.py` (3:4 plita, o't rangi palitraga moslanadi) |
+| `assets/images/ui/` | daraja tugmalari (yashil/qizil/yog'och+qulf), yog'och taxtalar, xarita osmoni (`sky_header` — ko'zgu nusxa), o'yin ekrani foni, 16 ta `ic_*` ikonka (nav, power-up, bezak, tanga/yulduz/yurak, sandiq, albom; kodda `ArtImage`) | `tools/prepare_ui_art.py` (magenta varaq) + Pillow (osmon/fon) |
+
+Hayvon spraytlari `AnimalArt.available` (lib/characters/sprite_animal.dart)
+ro'yxatida bo'lsa ishlatiladi; rasm yuklanmasa — kodda chizilgan personaj
+(fallback). Testlar `AnimalArt.useSprites = false` bilan chizilgan
+personajlarni tekshiradi.

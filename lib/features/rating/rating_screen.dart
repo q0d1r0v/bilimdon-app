@@ -23,7 +23,7 @@ class RatingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      decoration: farmSkyGradient(),
+      decoration: farmSkyArt(),
       child: SafeArea(
         child: Stack(
           children: [

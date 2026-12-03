@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../characters/animal.dart';
@@ -11,6 +13,10 @@ import '../../scene/sky.dart';
 import '../../widgets/chunky_button.dart';
 import '../purchase/full_unlock_sheet.dart';
 import 'parent_gate.dart';
+import '../../widgets/art_image.dart';
+import '../../widgets/sticker_image.dart';
+import '../stickers/sticker_album_screen.dart';
+import '../stickers/stickers.dart';
 
 /// Profil ekrani: osmon fonli sarlavha (avatar + ism + daraja),
 /// avatar tanlash qatori, sozlamalar kartasi va ota-onalar
@@ -34,8 +40,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Ism maydoni faqat tahrirlash paytida TextField bo'ladi.
   bool _editingName = false;
 
-  late final TextEditingController _nameCtrl =
-      TextEditingController(text: widget.store.playerName);
+  late final TextEditingController _nameCtrl = TextEditingController(
+    text: widget.store.playerName,
+  );
 
   ProgressStore get store => widget.store;
 
@@ -106,8 +113,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         counterText: '',
         filled: true,
         fillColor: FarmColors.cream,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 10,
+        ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: FarmColors.cardBorder, width: 2),
@@ -163,6 +172,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _settingsCard(l10n),
                     const SizedBox(height: 12),
                     _statsCard(l10n),
+                    const SizedBox(height: 12),
+                    _albumCard(context, l10n),
                   ],
                 ),
               ),
@@ -177,7 +188,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// 5 ta avatar tanlash doirasi.
   Widget _header(AppLocalizations l10n) {
     return Container(
-      decoration: farmSkyGradient(),
+      // Rasmli osmon (xarita/do'kon bilan bir xil); yuklanmasa — gradient.
+      decoration: farmSkyGradient().copyWith(
+        image: DecorationImage(
+          image: const AssetImage('assets/images/ui/sky_header.webp'),
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          onError: (_, _) {},
+        ),
+      ),
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -222,9 +241,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             color: Colors.white,
                             shadows: [
                               Shadow(
-                                color: Color.fromRGBO(20, 60, 110, .35),
-                                offset: Offset(0, 1),
-                                blurRadius: 2,
+                                color: Color.fromRGBO(20, 60, 110, .6),
+                                offset: Offset(0, 1.5),
+                                blurRadius: 4,
                               ),
                             ],
                           ),
@@ -232,9 +251,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 2),
                         Text(
                           l10n.levelBadge(store.displayLevel),
+                          // Rasmli osmondagi oq bulut ustida ham o'qilsin.
                           style: const TextStyle(
-                            fontSize: 12,
-                            color: FarmColors.headerSub,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            shadows: [
+                              Shadow(
+                                color: Color.fromRGBO(20, 60, 110, .6),
+                                offset: Offset(0, 1),
+                                blurRadius: 3,
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -291,6 +319,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   /// Profil ma'lumotlari: ism (tahrirlanadi) + yosh (4–8).
+  /// Stiker albomi kartasi: hisob + 4 ta oxirgi olingan (yoki siluet)
+  /// stiker; bosilsa albom ochiladi.
+  Widget _albumCard(BuildContext context, AppLocalizations l10n) {
+    final collected = Stickers.all
+        .where((id) => Stickers.isCollected(store, id))
+        .toList();
+    final preview = <(String, bool)>[
+      for (final id in collected.reversed.take(4)) (id, true),
+      for (final id
+          in Stickers.all
+              .where((id) => !Stickers.isCollected(store, id))
+              .take(4 - math.min(4, collected.length)))
+        (id, false),
+    ];
+    return GestureDetector(
+      key: const ValueKey('albumCard'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => StickerAlbumScreen.open(context, store),
+      child: _Card(
+        title: l10n.stickerAlbumTitle,
+        trailing: Text(
+          l10n.stickerAlbumProgress(collected.length, Stickers.total),
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+            color: FarmColors.coinText,
+          ),
+        ),
+        child: Row(
+          children: [
+            const ArtImage('ic_album', size: 50),
+            const SizedBox(width: 8),
+            // Tor ekranlarda (320px) stikerlar kichrayadi — overflow yo'q.
+            Expanded(
+              child: Row(
+                children: [
+                  for (final (id, got) in preview)
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: FittedBox(
+                          child: StickerImage(
+                            levelId: id,
+                            size: 52,
+                            collected: got,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: FarmColors.inkOlive,
+              size: 30,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _profileCard(AppLocalizations l10n) {
     return _Card(
       title: l10n.profileInfoTitle,
@@ -321,7 +412,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [for (final age in [4, 5, 6, 7, 8]) _ageChip(age)],
+            children: [
+              for (final age in [4, 5, 6, 7, 8]) _ageChip(age),
+            ],
           ),
         ],
       ),
@@ -509,8 +602,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     }
-    final correctFirstTry = store.skills.values
-        .fold(0, (sum, s) => sum + s.correctFirstTry);
+    final correctFirstTry = store.skills.values.fold(
+      0,
+      (sum, s) => sum + s.correctFirstTry,
+    );
     return _Card(
       key: const ValueKey('statsCard'),
       title: l10n.statsTitle,
@@ -558,7 +653,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 /// Oq karta: radius 20, 3px cardBorder, padding 16, inkOlive sarlavha.
 class _Card extends StatelessWidget {
-  const _Card({super.key, required this.title, required this.child, this.trailing});
+  const _Card({
+    super.key,
+    required this.title,
+    required this.child,
+    this.trailing,
+  });
 
   final String title;
   final Widget child;

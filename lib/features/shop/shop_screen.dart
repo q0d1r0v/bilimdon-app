@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../characters/sheep.dart';
+import '../../characters/animal.dart';
 import '../../core/persistence/progress_store.dart';
 import '../../core/purchases/purchase_service.dart';
 import '../../core/theme/tokens.dart';
@@ -81,68 +81,81 @@ class _SkyHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: farmSkyGradient(),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-              child: Row(
-                children: [
-                  const SheepWidget(size: 64),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: SpeechBubble(
-                        text: greeting,
-                        fontSize: 12,
-                        tail: BubbleTail.leftBottom,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 7,
+      child: Stack(
+        children: [
+          // Rasmli osmon (xarita tepasidagi bilan bir xil).
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/ui/sky_header.webp',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                  child: Row(
+                    children: [
+                      buildAnimal(FarmAnimal.sheep, size: 64),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SpeechBubble(
+                            text: greeting,
+                            fontSize: 12,
+                            tail: BubbleTail.leftBottom,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  StatPill(
-                    children: [
-                      const CoinIcon(size: 14),
-                      Text(
-                        '$coins',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: FarmColors.coinText,
-                        ),
+                      const SizedBox(width: 10),
+                      StatPill(
+                        children: [
+                          const CoinIcon(size: 14),
+                          Text(
+                            '$coins',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: FarmColors.coinText,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            // Yashil tepalik chizig'i — osmon va krem kontent orasida.
-            SizedBox(
-              height: 30,
-              width: double.infinity,
-              child: ClipRect(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => OverflowBox(
-                    maxWidth: constraints.maxWidth * 1.5,
-                    maxHeight: 90,
-                    alignment: Alignment.topCenter,
-                    child: Hill(
-                      width: constraints.maxWidth * 1.5,
-                      height: 90,
-                      color: FarmColors.grass,
+                ),
+                // Yashil tepalik chizig'i — osmon va krem kontent orasida.
+                SizedBox(
+                  height: 30,
+                  width: double.infinity,
+                  child: ClipRect(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => OverflowBox(
+                        maxWidth: constraints.maxWidth * 1.5,
+                        maxHeight: 90,
+                        alignment: Alignment.topCenter,
+                        child: Hill(
+                          width: constraints.maxWidth * 1.5,
+                          height: 90,
+                          color: FarmColors.grass,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -184,7 +197,9 @@ class _ItemGrid extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: ShopItemCard(item: items[i], store: store)),
+            Expanded(
+              child: ShopItemCard(item: items[i], store: store),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: i + 1 < items.length

@@ -20,7 +20,6 @@ import 'package:math_farm/features/shop/shop_screen.dart';
 import 'package:math_farm/l10n/app_localizations.dart';
 import 'package:math_farm/l10n/app_localizations_uz.dart';
 import 'package:math_farm/scene/decorations.dart';
-import 'package:math_farm/scene/lock_icon.dart';
 import 'package:math_farm/widgets/chunky_button.dart';
 import 'package:math_farm/widgets/icons.dart';
 
@@ -179,9 +178,8 @@ void main() {
       // Yangi profil: butun scroll-xaritada faqat 1-1 faol, qolgan 35 tugun
       // qulf (pullik 3–6-boblardagi «To'liq versiya» belgilari hisobga
       // kirmaydi).
-      final nodeLocks = find.descendant(
-        of: find.byType(LevelNode),
-        matching: find.byType(LockIcon),
+      final nodeLocks = find.byWidgetPredicate(
+        (w) => w is LevelNode && w.state == LevelNodeState.locked,
       );
       expect(nodeLocks, findsNWidgets(35));
 

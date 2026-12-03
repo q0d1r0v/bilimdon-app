@@ -121,8 +121,8 @@ abstract final class FarmColors {
   /// bo'ladi. Tugma ranglari (DESIGN_SPEC palitrasi) O'ZGARMAYDI.
   static Color answerForeground(Color background) =>
       background.computeLuminance() >= _answerFgThreshold
-          ? inkDark
-          : Colors.white;
+      ? inkDark
+      : Colors.white;
 
   /// `blue` (0.304) va `red` (0.215) yorqinliklari orasidagi chegara.
   static const _answerFgThreshold = 0.26;

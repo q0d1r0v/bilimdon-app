@@ -9,10 +9,7 @@ import 'hint_animator.dart';
 class _HintEntry {
   const _HintEntry.animal(this.animal, {this.faded = false}) : isPlus = false;
 
-  const _HintEntry.plus()
-      : animal = null,
-        faded = false,
-        isPlus = true;
+  const _HintEntry.plus() : animal = null, faded = false, isPlus = true;
 
   final FarmAnimal? animal;
   final bool faded;
@@ -31,18 +28,18 @@ class AnimalHintRow extends StatelessWidget {
   final int pulseTick;
 
   static FarmAnimal _toFarmAnimal(HintAnimal a) => switch (a) {
-        HintAnimal.chick => FarmAnimal.chick,
-        HintAnimal.pig => FarmAnimal.pig,
-        HintAnimal.sheep => FarmAnimal.sheep,
-      };
+    HintAnimal.chick => FarmAnimal.chick,
+    HintAnimal.pig => FarmAnimal.pig,
+    HintAnimal.sheep => FarmAnimal.sheep,
+  };
 
   /// Prototip o‘lchamlari: jo‘ja 40, cho‘chqa 45 (scale .5), qo‘y 46.
   static double _hintSize(FarmAnimal a) => switch (a) {
-        FarmAnimal.chick => 40,
-        FarmAnimal.pig => 45,
-        FarmAnimal.sheep => 46,
-        _ => 44,
-      };
+    FarmAnimal.chick => 40,
+    FarmAnimal.pig => 45,
+    FarmAnimal.sheep => 46,
+    _ => 44,
+  };
 
   static List<_HintEntry> _buildEntries(VisualHint v) {
     final animal = v.animal == null ? null : _toFarmAnimal(v.animal!);
@@ -117,11 +114,7 @@ class AnimalHintRow extends StatelessWidget {
             }
             final pulses = !e.isPlus && !e.faded;
             children.add(
-              item(
-                i,
-                pulseOrder: pulses ? solidOrder++ : null,
-                child: content,
-              ),
+              item(i, pulseOrder: pulses ? solidOrder++ : null, child: content),
             );
           }
           return Wrap(

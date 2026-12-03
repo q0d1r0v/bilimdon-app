@@ -55,10 +55,10 @@ class LevelNode extends StatefulWidget {
 
   /// Holatga mos doira diametri: 66 / 86 / 58 (DESIGN_SPEC).
   static double diameterFor(LevelNodeState state) => switch (state) {
-        LevelNodeState.completed => 66,
-        LevelNodeState.active => 86,
-        LevelNodeState.locked => 58,
-      };
+    LevelNodeState.completed => 66,
+    LevelNodeState.active => 86,
+    LevelNodeState.locked => 58,
+  };
 
   /// BOSHLA! tugmasi uchun qo’shimcha balandlik: 8px oraliq + tugma
   /// balandligiga zaxira (vizual oraliq baribir 8px bo’lib qoladi).
@@ -79,8 +79,7 @@ class LevelNode extends StatefulWidget {
   State<LevelNode> createState() => _LevelNodeState();
 }
 
-class _LevelNodeState extends State<LevelNode>
-    with TickerProviderStateMixin {
+class _LevelNodeState extends State<LevelNode> with TickerProviderStateMixin {
   /// pulseNode: scale 1→1.07→1, 1.6s ease-in-out infinite.
   late final AnimationController _pulse;
   late final Animation<double> _pulseScale;
@@ -93,16 +92,26 @@ class _LevelNodeState extends State<LevelNode>
   void initState() {
     super.initState();
     _pulse = AnimationController(vsync: this, duration: FarmAnim.pulseNode);
-    _pulseScale = Tween<double>(begin: 1, end: 1.07).animate(
-      CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
-    );
+    _pulseScale = Tween<double>(
+      begin: 1,
+      end: 1.07,
+    ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
     _wiggle = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 420),
     );
     _wiggleDeg = TweenSequence<double>([
-      for (final (a, b) in const [(0.0, -4.0), (-4.0, 4.0), (4.0, -3.0), (-3.0, 3.0), (3.0, 0.0)])
-        TweenSequenceItem(tween: Tween(begin: a, end: b), weight: 1),
+      for (final (a, b) in const [
+        (0.0, -4.0),
+        (-4.0, 4.0),
+        (4.0, -3.0),
+        (-3.0, 3.0),
+        (3.0, 0.0),
+      ])
+        TweenSequenceItem(
+          tween: Tween(begin: a, end: b),
+          weight: 1,
+        ),
     ]).animate(_wiggle);
     _syncPulse();
   }
@@ -140,11 +149,73 @@ class _LevelNodeState extends State<LevelNode>
     widget.onPlay?.call();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final d = LevelNode.diameterFor(widget.state);
+  /// Gemini rasmi: yashil / qizil yaltiroq / yog'och+qulf tugma, ustida
+  /// raqam. Rasm yuklanmasa — kodda chizilgan doira ([_paintedCircle]).
+  Widget _artCircle(double d) {
+    final asset = switch (widget.state) {
+      LevelNodeState.completed => 'assets/images/ui/node_done.webp',
+      LevelNodeState.active => 'assets/images/ui/node_active.webp',
+      LevelNodeState.locked => 'assets/images/ui/node_locked.webp',
+    };
+    return SizedBox(
+      width: d,
+      height: d,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          if (widget.state == LevelNodeState.active)
+            // Faol tugun atrofidagi yumshoq qizil nur.
+            Container(
+              width: d,
+              height: d,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Color.fromRGBO(255, 90, 70, .55),
+                    blurRadius: 22,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+            ),
+          Image.asset(
+            asset,
+            width: d,
+            height: d,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => _paintedCircle(d),
+          ),
+          if (widget.state != LevelNodeState.locked)
+            Padding(
+              padding: EdgeInsets.only(bottom: d * .06),
+              child: Text(
+                '${widget.number}',
+                style: TextStyle(
+                  fontSize: widget.state == LevelNodeState.active ? 36 : 28,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  shadows: const [
+                    Shadow(
+                      color: Color(0x99000000),
+                      offset: Offset(0, 2),
+                      blurRadius: 2,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
-    Widget circle = Container(
+  /// Zaxira (rasm yo'q): DESIGN_SPEC doirasi.
+  Widget _paintedCircle(double d) {
+    return Container(
       width: d,
       height: d,
       decoration: BoxDecoration(
@@ -187,14 +258,20 @@ class _LevelNodeState extends State<LevelNode>
             : Text(
                 '${widget.number}',
                 style: TextStyle(
-                  fontSize:
-                      widget.state == LevelNodeState.active ? 34 : 26,
+                  fontSize: widget.state == LevelNodeState.active ? 34 : 26,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
               ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = LevelNode.diameterFor(widget.state);
+
+    Widget circle = _artCircle(d);
 
     if (widget.state == LevelNodeState.active) {
       circle = ScaleTransition(scale: _pulseScale, child: circle);
@@ -265,8 +342,11 @@ class _LevelNodeState extends State<LevelNode>
                 darkColor: FarmColors.brownDark,
                 borderRadius: 10,
                 ledge: 4,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                glossy: true,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 5,
+                ),
                 onPressed: () {
                   AudioService.instance.play(Sfx.tap);
                   widget.onPlay?.call();
