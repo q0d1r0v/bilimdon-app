@@ -6,6 +6,10 @@ widget test render qiladi (SHOT_LANG=en), papka 1-argument.
 Chiqish `store/`:
   screenshot_1..6_*.png   1080×1920 — telefon (sarlavha + telefon ramkasi)
   tablet_1..6_*.png       1920×1080 → 16:9 planshet (sarlavha + ikki telefon)
+  ios/iphone63_*.png      1206×2622 — App Store iPhone 6.3" (majburiy slot)
+  ios/iphone65_*.png      1284×2778 — App Store iPhone 6.5"
+  ios/ipad_*.png          2064×2752 — App Store iPad 13" (SHOT_TAG=ipad,
+                          SHOT_W=1032 SHOT_H=1376 SHOT_DPR=2 bilan render)
   feature_graphic.png     1024×500
   play_icon_512.png       512×512
 
@@ -73,14 +77,14 @@ def sparkles(img, seed):
     img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(4)))
 
 
-def phone(screen: Image.Image, width: int) -> Image.Image:
-    """Ekran → yumaloq burchakli telefon ramkasi + soya (shaffof fon)."""
-    bez = round(width * .035)
+def phone(screen: Image.Image, width: int, tablet: bool = False) -> Image.Image:
+    """Ekran → yumaloq burchakli telefon/planshet ramkasi + soya."""
+    bez = round(width * (.025 if tablet else .035))
     sw = width - 2 * bez
     sh = round(screen.height * sw / screen.width)
     scr = screen.convert("RGBA").resize((sw, sh), Image.LANCZOS)
     H = sh + 2 * bez
-    rad = round(width * .12)
+    rad = round(width * (.055 if tablet else .12))
     pad = round(width * .08)
     out = Image.new("RGBA", (width + 2 * pad, H + 2 * pad), (0, 0, 0, 0))
     sh_layer = Image.new("RGBA", out.size, (0, 0, 0, 0))
@@ -136,6 +140,11 @@ def main(shots: str) -> None:
     for f in os.listdir(STORE):
         if f.startswith(("screenshot_", "tablet_")) and f.endswith(".png"):
             os.remove(os.path.join(STORE, f))
+    ios_dir = os.path.join(STORE, "ios")
+    if os.path.isdir(ios_dir):
+        for f in os.listdir(ios_dir):
+            if f.endswith(".png"):
+                os.remove(os.path.join(ios_dir, f))
 
     for i, (name, shot, title, sub, (top, bot)) in enumerate(SLIDES):
         screen = Image.open(os.path.join(shots, f"en_{shot}.png"))
@@ -167,6 +176,35 @@ def main(shots: str) -> None:
                                   TH - m.height + 20))
         t.convert("RGB").save(os.path.join(STORE, f"tablet_{name}.png"))
 
+        # --- App Store: iPhone 6.9" 1320×2868 va iPad 13" 2064×2752 ---
+        for kind, (W, H), tsize, pw, tablet in (
+                ("iphone", (1320, 2868), 128, 1080, False),
+                ("ipad", (2064, 2752), 150, 1640, True)):
+            src = os.path.join(shots, f"{'en' if kind == 'iphone' else 'ipad'}_{shot}.png")
+            img = gradient((W, H), top, bot)
+            sparkles(img, 200 + i)
+            bottom = text_block(img, (W // 2, round(H * .06)), title, sub, tsize)
+            dev = phone(Image.open(src), pw, tablet=tablet)
+            img.alpha_composite(dev, ((W - dev.width) // 2, bottom + 20))
+            if i == 0:
+                mw = round(W * .3)
+                m = mascot.resize((mw, round(mascot.height * mw / mascot.width)),
+                                  Image.LANCZOS)
+                img.alpha_composite(m, (W - m.width + 20, H - m.height + 10))
+            os.makedirs(os.path.join(STORE, "ios"), exist_ok=True)
+            img = img.convert("RGB")
+            if kind == "ipad":
+                img.save(os.path.join(STORE, "ios", f"ipad_{name}.png"))
+                continue
+            # App Store Connect iPhone slotlari 1320×2868 ni qabul qilmaydi →
+            # balandlik bo'yicha moslab, yon tomonlardan teng kesamiz.
+            for tag, (w, h) in (("63", (1206, 2622)), ("65", (1284, 2778))):
+                k = max(w / W, h / H)
+                r = img.resize((round(W * k), round(H * k)), Image.LANCZOS)
+                x = (r.width - w) // 2
+                r.crop((x, 0, x + w, h)).save(
+                    os.path.join(STORE, "ios", f"iphone{tag}_{name}.png"))
+
     # --- Feature graphic 1024×500 ---
     bg = Image.open(BG).convert("RGBA")
     k = 1024 / bg.width
@@ -195,7 +233,7 @@ def main(shots: str) -> None:
     Image.open(os.path.join(ROOT, "assets", "brand", "icon_ios.png")).convert(
         "RGB").resize((512, 512), Image.LANCZOS).save(
         os.path.join(STORE, "play_icon_512.png"), optimize=True)
-    print("  ✓ store/: 6 telefon + 6 planshet skrinshot, feature graphic, ikonka")
+    print("  ✓ store/: Play (6 telefon + 6 planshet), App Store (iPhone 6.3\"/6.5\", iPad 13\"), feature graphic, ikonka")
 
 
 if __name__ == "__main__":
